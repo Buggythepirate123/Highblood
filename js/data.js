@@ -241,6 +241,7 @@ const MEMBERS = [
   createMember("caji", "Caji"),
   createMember("doss", "Doss"),
   createMember("inigo", "Iñigo"),
+  createMember("james", "James"),
   createMember("jay", "Jay"),
   createMember("jeya", "Jeya"),
   createMember("pavonis", "Pavonis"),

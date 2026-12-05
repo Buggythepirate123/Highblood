@@ -34,7 +34,7 @@ js/data.js        base roster — the file you edit by hand
    DISCORD_REDIRECT_URI    https://<your-domain>/api/discord-callback
    DISCORD_GUILD_ID        <Discord server ID>
    DISCORD_PROFILE_ROLE_IDS {"<Teban role ID>":"teban","<Lazy role ID>":"lazy"}
-   DISCORD_ADMIN_ROLE_ID   <role ID allowed to edit every profile>
+   DISCORD_ADMIN_ROLE_IDS  <comma-separated role IDs allowed to edit every profile>
    HIGHBLOOD_SECRET        <random 32-byte base64url secret>
    ```
 
@@ -49,9 +49,11 @@ js/data.js        base roster — the file you edit by hand
    ID from `js/data.js`. Give each member only the role for their own profile;
    the site determines their profile from that role, so no Discord user-ID map
    is needed. A user with multiple profile roles is denied unless they also
-   have the admin role. `DISCORD_ADMIN_ROLE_ID` is a separate role that grants
-   access to every profile; it does not need a profile role. `HIGHBLOOD_ADMINS`
-   remains an optional comma-separated list of profile IDs with admin access.
+   have the admin role. `DISCORD_ADMIN_ROLE_IDS` is a comma-separated list of
+   separate roles that grant access to every profile; it does not need a profile
+   role. The old singular `DISCORD_ADMIN_ROLE_ID` remains supported when the
+   plural variable is unset. `HIGHBLOOD_ADMINS` remains an optional
+   comma-separated list of profile IDs with admin access.
 
 6. Redeploy. Visit `/editor.html` and choose **Mag-login gamit Discord**.
 

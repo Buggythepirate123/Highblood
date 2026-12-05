@@ -53,19 +53,13 @@ module.exports = async function handler(req, res) {
     const me = await discord.api(access, "/users/@me");
     if (!me || !me.id) return back("user");
 
-    const memberId = discord.memberFor(cfg, me.id);
-    if (!memberId) return back("nomember");
+    const guildMember = await discord.api(access, "/users/@me/guilds/" + cfg.guildId + "/member");
+    if (!guildMember) return back("guild");
+    const accessForRole = discord.roleAccess(cfg, guildMember);
+    if (!accessForRole.allowed) return back("role");
+    const sessionId = accessForRole.profileId || "admin";
 
-    let roleAdmin = false;
-    if (cfg.guildId) {
-      const guildMember = await discord.api(access, "/users/@me/guilds/" + cfg.guildId + "/member");
-      if (!guildMember) return back("guild");
-      const accessForRole = discord.roleAccess(cfg, guildMember);
-      if (!accessForRole.allowed) return back("role");
-      roleAdmin = accessForRole.admin;
-    }
-
-    auth.startSession(res, memberId, roleAdmin);
+    auth.startSession(res, sessionId, accessForRole.admin);
     const issued = res.getHeader("Set-Cookie");
     res.setHeader("Set-Cookie", [].concat(issued || [], discord.stateCookie("", 0)));
     return discord.redirect(res, "/editor.html");

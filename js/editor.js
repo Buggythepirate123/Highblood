@@ -801,7 +801,6 @@
           token: "Hindi nakausap ang Discord. Subukan ulit.",
           user: "Hindi nakausap ang Discord. Subukan ulit.",
           error: "May sumablay sa login. Subukan ulit.",
-          nomember: "Ang Discord account na ito ay hindi naka-link sa kahit anong profile.",
           guild: "Wala ka sa Discord server.",
           role: "Wala kang required na Discord role para makapag-edit."
         };
@@ -817,8 +816,8 @@
       const signedIn = who && who.id;
       state.admin = Boolean(who && who.admin);
       if (signedIn) {
-        const targetId = state.admin && MEMBERS.some(function (m) { return m.id === wanted; })
-          ? wanted
+        const targetId = state.admin
+          ? (MEMBERS.some(function (m) { return m.id === wanted; }) ? wanted : MEMBERS[0].id)
           : signedIn;
         const member = MEMBERS.find(function (m) { return m.id === targetId; });
         if (member) {

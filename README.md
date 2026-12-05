@@ -32,10 +32,9 @@ js/data.js        base roster — the file you edit by hand
    DISCORD_CLIENT_ID       <application id>
    DISCORD_CLIENT_SECRET   <OAuth2 client secret>
    DISCORD_REDIRECT_URI    https://<your-domain>/api/discord-callback
-   DISCORD_GUILD_ID        <Discord server ID, required for role checks>
-   DISCORD_EDITOR_ROLE_ID  <role ID allowed to edit the holder's own profile>
+   DISCORD_GUILD_ID        <Discord server ID>
+   DISCORD_PROFILE_ROLE_IDS {"<Teban role ID>":"teban","<Lazy role ID>":"lazy"}
    DISCORD_ADMIN_ROLE_ID   <role ID allowed to edit every profile>
-   HIGHBLOOD_DISCORD_IDS   {"<Discord user id>":"teban","<Discord user id>":"lazy"}
    HIGHBLOOD_SECRET        <random 32-byte base64url secret>
    ```
 
@@ -45,14 +44,14 @@ js/data.js        base roster — the file you edit by hand
    node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
    ```
 
-   `HIGHBLOOD_DISCORD_IDS` maps each authorized Discord user ID to one profile
-   ID from `js/data.js`; users not in this map cannot sign in. For role checks,
-   enable Developer Mode in Discord and copy the server and role IDs. Set
-   `DISCORD_GUILD_ID` plus `DISCORD_EDITOR_ROLE_ID` and/or
-   `DISCORD_ADMIN_ROLE_ID`. The editor role grants access to the mapped profile
-   only; the separate admin role grants access to every profile. Do not use the
-   same ID for both roles. `HIGHBLOOD_ADMINS` remains an optional comma-separated
-   list of profile IDs with admin access.
+   Enable Developer Mode in Discord and copy the server and role IDs.
+   `DISCORD_PROFILE_ROLE_IDS` maps each profile-specific role ID to a profile
+   ID from `js/data.js`. Give each member only the role for their own profile;
+   the site determines their profile from that role, so no Discord user-ID map
+   is needed. A user with multiple profile roles is denied unless they also
+   have the admin role. `DISCORD_ADMIN_ROLE_ID` is a separate role that grants
+   access to every profile; it does not need a profile role. `HIGHBLOOD_ADMINS`
+   remains an optional comma-separated list of profile IDs with admin access.
 
 6. Redeploy. Visit `/editor.html` and choose **Mag-login gamit Discord**.
 
@@ -61,13 +60,13 @@ The authorization-code flow checks a signed, short-lived state cookie. The
 server then creates a 7-day HMAC-signed `HttpOnly`, `SameSite=Strict` session
 cookie (`Secure` on Vercel). Every write endpoint checks that session against
 the requested profile. The Discord access token is discarded after identity
-and optional server/role checks. Role-based admin sessions expire after one
-hour so removed admin roles are rechecked quickly. There is no password-code
-fallback.
+and server/role checks. Role-based admin sessions expire after one hour so removed admin roles are
+rechecked quickly. Regular profile-role sessions last up to seven days, so a
+removed profile role takes effect after that session expires. There is no
+password-code fallback.
 
-No Discord bot is required for login or for the optional server-membership
-and role checks. A bot would only be needed for additional bot-driven features
-such as role syncing or server actions.
+No Discord bot is required for login or role checks. A bot would only be needed
+for additional bot-driven features such as role syncing or server actions.
 
 ## Uploads
 
@@ -146,15 +145,15 @@ not a security boundary.
 
 - Profile JSON caps at 60 KB.
 - Uploads: 25 MB via Blob, 3 MB via the base64 fallback.
-- The session is a signed cookie, not an encrypted one. It carries only the
-  member id and an expiry.
+- The session is a signed cookie, not an encrypted one. It carries the
+  profile id, admin flag and expiry.
 
 ## Discord login
 
-The OAuth flow requests `identify`, plus `guilds.members.read` only when
-`DISCORD_GUILD_ID` is set. Keep the client secret and `HIGHBLOOD_SECRET` only
-in Vercel's environment variables. Rotate `HIGHBLOOD_SECRET` to invalidate
-all active sessions.
+The OAuth flow requests `identify` and `guilds.members.read` to check the
+member's roles in `DISCORD_GUILD_ID`. Keep the client secret and
+`HIGHBLOOD_SECRET` only in Vercel's environment variables. Rotate
+`HIGHBLOOD_SECRET` to invalidate all active sessions.
 
 ## Admin
 

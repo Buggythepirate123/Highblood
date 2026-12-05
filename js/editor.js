@@ -32,6 +32,7 @@
     tracks: [],
     objectUrls: []
   };
+  let cropSession = null;
 
   /* ------------------------------------------------------------ site chrome */
 
@@ -352,6 +353,170 @@
     $("bannerRemove").hidden = !src;
   }
 
+  function renderCropImage(preserveCenter) {
+    if (!cropSession || !cropSession.image) return false;
+
+    const stage = $("cropStage");
+    const stageWidth = stage.clientWidth;
+    const stageHeight = stage.clientHeight;
+    if (!stageWidth || !stageHeight) return false;
+
+    const image = cropSession.image;
+    const fitScale = Math.max(stageWidth / image.naturalWidth, stageHeight / image.naturalHeight);
+    const displayWidth = image.naturalWidth * fitScale * cropSession.zoom;
+    const displayHeight = image.naturalHeight * fitScale * cropSession.zoom;
+    let x = (stageWidth - displayWidth) / 2;
+    let y = (stageHeight - displayHeight) / 2;
+
+    if (preserveCenter && cropSession.displayWidth && cropSession.displayHeight) {
+      const sourceCenterX = (stageWidth / 2 - cropSession.x) / cropSession.displayWidth * image.naturalWidth;
+      const sourceCenterY = (stageHeight / 2 - cropSession.y) / cropSession.displayHeight * image.naturalHeight;
+      x = stageWidth / 2 - sourceCenterX / image.naturalWidth * displayWidth;
+      y = stageHeight / 2 - sourceCenterY / image.naturalHeight * displayHeight;
+    }
+
+    cropSession.displayWidth = displayWidth;
+    cropSession.displayHeight = displayHeight;
+    cropSession.x = Math.min(0, Math.max(stageWidth - displayWidth, x));
+    cropSession.y = Math.min(0, Math.max(stageHeight - displayHeight, y));
+
+    const cropImage = $("cropImage");
+    cropImage.style.width = displayWidth + "px";
+    cropImage.style.height = displayHeight + "px";
+    cropImage.style.left = cropSession.x + "px";
+    cropImage.style.top = cropSession.y + "px";
+    return true;
+  }
+
+  function closeCrop() {
+    if (cropSession && cropSession.url) URL.revokeObjectURL(cropSession.url);
+    cropSession = null;
+    $("cropApply").disabled = false;
+    $("cropImage").removeAttribute("src");
+    $("cropModal").hidden = true;
+  }
+
+  function openCrop(file, kind) {
+    if (cropSession) closeCrop();
+    const url = URL.createObjectURL(file);
+    const image = new Image();
+    const session = {
+      file: file,
+      kind: kind,
+      image: image,
+      url: url,
+      zoom: 1,
+      x: null,
+      y: null,
+      displayWidth: 0,
+      displayHeight: 0,
+      dragging: false
+    };
+    cropSession = session;
+    image.onload = function () {
+      if (cropSession !== session) return;
+      const isAvatar = kind === "avatar";
+      const stage = $("cropStage");
+      stage.dataset.kind = kind;
+      stage.style.aspectRatio = isAvatar ? "1 / 1" : "3 / 1";
+      $("cropTitle").textContent = isAvatar ? "I-crop ang avatar" : "I-crop ang banner";
+      $("cropZoom").value = "1";
+      $("cropHint").textContent = file.type === "image/gif"
+        ? "I-drag o mag-zoom para pumili ng crop. Gagawing still image ang GIF."
+        : "I-drag ang larawan para ayusin ang puwesto; gamitin ang slider para mag-zoom.";
+      $("cropImage").src = url;
+      $("cropApply").disabled = true;
+      $("cropModal").hidden = false;
+      window.requestAnimationFrame(function () {
+        if (cropSession !== session) return;
+        if (renderCropImage(false)) $("cropApply").disabled = false;
+      });
+      $("cropZoom").focus();
+    };
+    image.onerror = function () {
+      if (cropSession !== session) return;
+      closeCrop();
+      note("Hindi mabuksan ang larawang ito para i-crop.", "bad");
+    };
+    image.src = url;
+  }
+
+  function applyCrop() {
+    if (!cropSession) return;
+
+    const session = cropSession;
+    const applyButton = $("cropApply");
+    const stageRect = $("cropStage").getBoundingClientRect();
+    const imageRect = $("cropImage").getBoundingClientRect();
+    const image = session.image;
+    if (
+      !image.naturalWidth ||
+      !image.naturalHeight ||
+      !imageRect.width ||
+      !imageRect.height ||
+      !stageRect.width ||
+      !stageRect.height
+    ) {
+      note("Hindi pa handa ang larawan para i-crop. Subukan ulit.", "bad");
+      return;
+    }
+
+    const sourceX = Math.max(0, (stageRect.left - imageRect.left) / imageRect.width * image.naturalWidth);
+    const sourceY = Math.max(0, (stageRect.top - imageRect.top) / imageRect.height * image.naturalHeight);
+    const sourceWidth = Math.min(image.naturalWidth - sourceX, stageRect.width / imageRect.width * image.naturalWidth);
+    const sourceHeight = Math.min(image.naturalHeight - sourceY, stageRect.height / imageRect.height * image.naturalHeight);
+    const outputScale = Math.min(1, 2400 / sourceWidth, 2400 / sourceHeight);
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.max(1, Math.round(sourceWidth * outputScale));
+    canvas.height = Math.max(1, Math.round(sourceHeight * outputScale));
+
+    const context = canvas.getContext("2d");
+    if (!context) {
+      note("Hindi maihanda ang crop. Subukan ulit.", "bad");
+      return;
+    }
+
+    context.drawImage(
+      image,
+      sourceX,
+      sourceY,
+      sourceWidth,
+      sourceHeight,
+      0,
+      0,
+      canvas.width,
+      canvas.height
+    );
+
+    const mime = session.file.type === "image/jpeg" || session.file.type === "image/webp"
+      ? session.file.type
+      : "image/png";
+    applyButton.disabled = true;
+    canvas.toBlob(function (blob) {
+      if (cropSession !== session) return;
+      applyButton.disabled = false;
+      if (!blob) {
+        note("Hindi ma-export ang crop. Subukan ulit.", "bad");
+        return;
+      }
+
+      const extension = blob.type === "image/jpeg" ? "jpg" : blob.type === "image/webp" ? "webp" : "png";
+      const name = session.file.name.replace(/\.[^.]+$/, "") + "-cropped." + extension;
+      const croppedFile = new File([blob], name, { type: blob.type, lastModified: Date.now() });
+      state.files[session.kind] = croppedFile;
+      const previewUrl = trackUrl(URL.createObjectURL(croppedFile));
+
+      if (session.kind === "avatar") {
+        renderAvatarPreview(previewUrl, true);
+      } else {
+        renderBannerPreview(previewUrl, true);
+      }
+
+      closeCrop();
+      note("Crop ready. Pindutin ang Save para i-upload.", "warn");
+    }, mime, mime === "image/jpeg" || mime === "image/webp" ? 0.92 : undefined);
+  }
+
   /* ------------------------------------------------------------------- save */
 
   function collect() {
@@ -637,8 +802,8 @@
     $("avatarFile").addEventListener("change", function (event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      state.files.avatar = file;
-      renderAvatarPreview(trackUrl(URL.createObjectURL(file)), true);
+      openCrop(file, "avatar");
+      event.target.value = "";
     });
 
     $("avatarRemove").addEventListener("click", function () {
@@ -652,8 +817,8 @@
     $("bannerFile").addEventListener("change", function (event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      state.files.banner = file;
-      renderBannerPreview(trackUrl(URL.createObjectURL(file)), true);
+      openCrop(file, "banner");
+      event.target.value = "";
     });
 
     $("bannerRemove").addEventListener("click", function () {
@@ -669,6 +834,59 @@
 
     $("bannerDownload").addEventListener("click", function () {
       if (state.files.banner) download(state.files.banner, state.member.id + "-banner." + (state.files.banner.name.split(".").pop() || "jpg"));
+    });
+
+    $("cropZoom").addEventListener("input", function () {
+      if (!cropSession) return;
+      cropSession.zoom = Number($("cropZoom").value);
+      renderCropImage(true);
+    });
+
+    $("cropStage").addEventListener("pointerdown", function (event) {
+      if (!cropSession) return;
+      event.preventDefault();
+      cropSession.dragging = true;
+      cropSession.pointerId = event.pointerId;
+      cropSession.pointerX = event.clientX;
+      cropSession.pointerY = event.clientY;
+      cropSession.startX = cropSession.x;
+      cropSession.startY = cropSession.y;
+      $("cropStage").setPointerCapture(event.pointerId);
+    });
+
+    $("cropStage").addEventListener("pointermove", function (event) {
+      if (!cropSession || !cropSession.dragging || event.pointerId !== cropSession.pointerId) return;
+      const stage = $("cropStage");
+      cropSession.x = Math.min(
+        0,
+        Math.max(stage.clientWidth - cropSession.displayWidth, cropSession.startX + event.clientX - cropSession.pointerX)
+      );
+      cropSession.y = Math.min(
+        0,
+        Math.max(stage.clientHeight - cropSession.displayHeight, cropSession.startY + event.clientY - cropSession.pointerY)
+      );
+      $("cropImage").style.left = cropSession.x + "px";
+      $("cropImage").style.top = cropSession.y + "px";
+    });
+
+    ["pointerup", "pointercancel"].forEach(function (eventName) {
+      $("cropStage").addEventListener(eventName, function (event) {
+        if (!cropSession || event.pointerId !== cropSession.pointerId) return;
+        cropSession.dragging = false;
+      });
+    });
+
+    $("cropApply").addEventListener("click", applyCrop);
+    $("cropCancel").addEventListener("click", closeCrop);
+    $("cropClose").addEventListener("click", closeCrop);
+    document.addEventListener("keydown", function (event) {
+      if (cropSession && event.key === "Escape") {
+        event.preventDefault();
+        closeCrop();
+      }
+    });
+    window.addEventListener("resize", function () {
+      if (cropSession && renderCropImage(true)) $("cropApply").disabled = false;
     });
 
     $("trackFile").addEventListener("change", function (event) {

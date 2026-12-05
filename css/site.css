@@ -1930,8 +1930,102 @@ p {
   resize: vertical;
 }
 
+.crop-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.84);
+  backdrop-filter: blur(8px);
+}
+
+.crop-modal[hidden] { display: none; }
+
+.crop-dialog {
+  width: min(760px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow: auto;
+  padding: 1rem;
+  border: 1px solid var(--border-hi);
+  background: var(--bg-2);
+  box-shadow: var(--shadow);
+}
+
+.crop-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.crop-header h2 {
+  margin: 0;
+  font-family: "Anton", sans-serif;
+  font-size: 1.2rem;
+}
+
+.crop-close {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 1.4rem;
+}
+
+.crop-stage {
+  position: relative;
+  width: min(100%, 720px);
+  max-height: 58vh;
+  margin: 0.8rem auto;
+  overflow: hidden;
+  background: #000;
+  touch-action: none;
+  cursor: grab;
+}
+
+.crop-stage[data-kind="avatar"] { width: min(100%, 420px, 50vh); }
+.crop-stage[data-kind="banner"] { width: min(100%, 720px, 174vh); }
+.crop-stage:active { cursor: grabbing; }
+
+.crop-stage img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.crop-zoom {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0.8rem;
+  max-width: 720px;
+  margin: 0 auto;
+  color: var(--muted);
+  font-family: "Rajdhani", sans-serif;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.crop-zoom input { width: 100%; accent-color: var(--red); }
+
+.crop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
 @media (max-width: 720px) {
   .media-grid { grid-template-columns: 1fr; }
+  .crop-modal { padding: 0.5rem; }
+  .crop-dialog { padding: 0.8rem; }
+  .crop-stage { max-height: 50vh; }
+  .crop-stage[data-kind="banner"] { width: min(100%, 720px, 150vh); }
   .row, .row-detail, .row-card, .row-social, .row-track {
     grid-template-columns: 1fr 1fr;
   }

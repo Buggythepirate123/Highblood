@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fil" data-theme="dark">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -54,11 +54,11 @@
           <span class="editor-avatar" id="editorAvatar"></span>
           <div>
             <strong id="editorName">—</strong>
-            <span class="editor-hint">Nag-e-edit ka ngayon</span>
+            <span class="editor-hint">Editing profile</span>
           </div>
         </div>
         <div class="editor-bar-actions">
-          <select class="admin-switch" id="adminSwitch" aria-label="Pumili ng profile na ie-edit" hidden></select>
+          <select class="admin-switch" id="adminSwitch" aria-label="Choose a profile to edit" hidden></select>
           <a class="pill-link" id="previewLink" href="index.html" target="_blank" rel="noopener">Preview</a>
           <button class="pill-link" id="saveBtn" type="button">Save</button>
           <button class="pill-link" id="resetBtn" type="button">Reset</button>
@@ -69,10 +69,10 @@
       <p class="editor-save-state" id="saveState" role="status"></p>
 
       <!-- basics -->
-      <div class="section-head"><h2>Basic</h2></div>
+      <div class="section-head"><h2>Basics</h2></div>
       <div class="form-grid">
         <label class="field">
-          <span class="field-label">Pangalan</span>
+          <span class="field-label">Name</span>
           <input id="fName" type="text" maxlength="28">
         </label>
         <label class="field">
@@ -94,7 +94,7 @@
       </div>
 
       <!-- media -->
-      <div class="section-head"><h2>Larawan</h2></div>
+      <div class="section-head"><h2>Media</h2></div>
       <div class="media-grid">
         <div class="media-box">
           <span class="field-label">Avatar</span>
@@ -104,10 +104,10 @@
           <button class="btn btn-ghost" id="avatarRemove" type="button" hidden>Remove avatar</button>
         </div>
         <div class="media-box wide">
-          <span class="field-label">Banner — JPG/PNG o animated GIF (original na larawan ang gagamitin, walang crop)</span>
+          <span class="field-label">Banner — JPG/PNG or animated GIF (original image; no cropping)</span>
           <div class="media-preview banner" id="bannerPreview"></div>
           <input class="file-input" id="bannerFile" type="file" accept="image/*">
-          <input class="field-inline" id="fBannerCaption" type="text" maxlength="60" placeholder="Caption sa banner">
+          <input class="field-inline" id="fBannerCaption" type="text" maxlength="60" placeholder="Banner caption">
           <button class="btn btn-ghost" id="bannerDownload" type="button" hidden>Download</button>
           <button class="btn btn-ghost" id="bannerRemove" type="button" hidden>Remove banner</button>
         </div>
@@ -116,61 +116,50 @@
       <!-- stats -->
       <div class="section-head"><h2>Stats</h2></div>
       <div id="statsRows" class="row-list"></div>
-      <button class="btn btn-add" type="button" data-add="stats">+ Dagdag stat</button>
+      <button class="btn btn-add" type="button" data-add="stats">+ Add stat</button>
 
       <!-- details -->
       <div class="section-head"><h2>Details</h2></div>
       <label class="field">
-        <span class="field-label">Pamagat ng details</span>
+        <span class="field-label">Details section title</span>
         <input id="fDetailsTitle" type="text" maxlength="40" placeholder="The Setup">
       </label>
       <div id="detailRows" class="row-list"></div>
-      <button class="btn btn-add" type="button" data-add="details">+ Dagdag detalye</button>
+      <button class="btn btn-add" type="button" data-add="details">+ Add detail</button>
 
       <!-- cards -->
       <div class="section-head"><h2>Favorites</h2></div>
       <label class="field">
-        <span class="field-label">Pamagat ng section</span>
+        <span class="field-label">Section title</span>
         <input id="fCardsTitle" type="text" maxlength="40" placeholder="Favorites">
       </label>
       <div id="cardRows" class="row-list"></div>
-      <button class="btn btn-add" type="button" data-add="cards">+ Dagdag favorite</button>
+      <button class="btn btn-add" type="button" data-add="cards">+ Add favorite</button>
 
       <!-- socials -->
       <div class="section-head"><h2>Socials</h2></div>
       <div id="socialRows" class="row-list"></div>
-      <button class="btn btn-add" type="button" data-add="socials">+ Dagdag social</button>
+      <button class="btn btn-add" type="button" data-add="socials">+ Add social link</button>
 
       <!-- music -->
-      <div class="section-head"><h2>Kanta</h2></div>
+      <div class="section-head"><h2>Music</h2></div>
       <p class="editor-hint">
-        Dalawang paraan: mag-upload ng mp3, o mag-paste ng link mula sa YouTube, Spotify o SoundCloud.
-        Sariling playlist ito sa profile mo.
+        Upload an audio file or paste a link from YouTube, Spotify, or SoundCloud.
+        This playlist will appear on your profile.
       </p>
       <input class="file-input" id="trackFile" type="file" accept="audio/*" multiple>
       <div id="trackRows" class="row-list"></div>
-      <button class="btn btn-add" type="button" data-add="tracks">+ Dagdag kanta (link)</button>
+      <button class="btn btn-add" type="button" data-add="tracks">+ Add track (link)</button>
 
-      <!-- export -->
-      <div class="section-head"><h2>I-publish</h2></div>
-      <p class="editor-hint">
-        Ang Save dito ay para lang sa browser mo. Para makita ng lahat, i-copy ang block sa
-        <code>js/data.js</code> at i-upload ang mga file.
-      </p>
-      <div class="editor-bar-actions">
-        <button class="btn btn-primary" id="copyBlock" type="button">Copy data block</button>
-        <button class="btn btn-ghost" id="downloadAll" type="button">Download lahat ng file</button>
-      </div>
-      <textarea id="exportBox" class="export-box" rows="14" readonly hidden></textarea>
     </section>
 
     <div class="crop-modal" id="cropModal" hidden>
       <section class="crop-dialog" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
         <div class="crop-header">
-          <h2 id="cropTitle">I-crop ang larawan</h2>
-          <button class="crop-close" id="cropClose" type="button" aria-label="Isara">×</button>
+          <h2 id="cropTitle">Crop image</h2>
+          <button class="crop-close" id="cropClose" type="button" aria-label="Close">×</button>
         </div>
-        <p class="editor-hint" id="cropHint">Buong larawan muna ang makikita. I-drag para gumawa ng crop area; hawakan ang mga handle para baguhin ang laki, o i-drag sa loob para ilipat.</p>
+        <p class="editor-hint" id="cropHint">The full image is shown first. Drag to select an area, use the handles to resize it, or drag inside the selection to move it.</p>
         <div class="crop-stage" id="cropStage">
           <img id="cropImage" alt="Crop preview" draggable="false">
           <div class="crop-selection" id="cropSelection" aria-hidden="true">
@@ -186,7 +175,7 @@
         </div>
         <div class="crop-actions">
           <button class="btn btn-ghost" id="cropCancel" type="button">Cancel</button>
-          <button class="btn btn-primary" id="cropApply" type="button">Gamitin ang crop</button>
+          <button class="btn btn-primary" id="cropApply" type="button">Apply crop</button>
         </div>
       </section>
     </div>

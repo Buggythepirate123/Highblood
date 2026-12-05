@@ -15,8 +15,8 @@
 
   const TONES = [
     { value: "", label: "Normal" },
-    { value: "neon", label: "Pula" },
-    { value: "pink", label: "Rosas" }
+    { value: "neon", label: "Red" },
+    { value: "pink", label: "Pink" }
   ];
 
   const state = {
@@ -142,8 +142,8 @@
 
     note(
       state.apiUp
-        ? "Live mode — naka-save sa server, kita agad ng lahat."
-        : "Local mode — sa browser mo lang ito. I-copy ang block para i-publish.",
+        ? "Live mode — saved to the server and visible to everyone."
+        : "Local mode — changes are saved only in this browser.",
       state.apiUp ? "ok" : "warn"
     );
     window.scrollTo(0, 0);
@@ -264,8 +264,8 @@
     rows($("cardRows"), items, function (item) {
       return (
         '<div class="row row-card" data-row>' +
-          '<input data-k="title" type="text" value="' + esc(item.title || "") + '" placeholder="Pamagat">' +
-          '<input data-k="sub" type="text" value="' + esc(item.sub || "") + '" placeholder="Detalye">' +
+          '<input data-k="title" type="text" value="' + esc(item.title || "") + '" placeholder="Title">' +
+          '<input data-k="sub" type="text" value="' + esc(item.sub || "") + '" placeholder="Description">' +
           delButton() +
         "</div>"
       );
@@ -288,7 +288,7 @@
   function renderTracks(items) {
     const container = $("trackRows");
     if (!items.length) {
-      container.innerHTML = '<p class="editor-hint">Wala pang kanta.</p>';
+      container.innerHTML = '<p class="editor-hint">No tracks yet.</p>';
       return;
     }
     container.innerHTML = items
@@ -298,7 +298,7 @@
           : (item.src ? "file: " + shortSrc(item.src) : "");
         return (
           '<div class="row row-track" data-track="' + index + '">' +
-            '<input data-k="title" type="text" value="' + esc(item.title || "") + '" placeholder="Pamagat">' +
+            '<input data-k="title" type="text" value="' + esc(item.title || "") + '" placeholder="Title">' +
             '<input data-k="artist" type="text" value="' + esc(item.artist || "") + '" placeholder="Artist">' +
             '<input data-k="url" type="text" value="' + esc(item.url || "") + '" placeholder="YouTube / Spotify link">' +
             '<span class="row-src" title="' + esc(source) + '">' + esc(source) + "</span>" +
@@ -347,7 +347,7 @@
     releasePreviewUrl(box);
     box.innerHTML = src
       ? '<img src="' + esc(src) + '" alt="">'
-      : "<span>Wala pang banner</span>";
+      : "<span>No banner</span>";
     $("bannerDownload").hidden = !isNew;
     $("bannerRemove").hidden = !src;
   }
@@ -419,10 +419,10 @@
     cropSession = session;
     image.onload = function () {
       if (cropSession !== session) return;
-      $("cropTitle").textContent = "I-crop ang avatar";
+      $("cropTitle").textContent = "Crop avatar";
       $("cropHint").textContent = file.type.toLowerCase() === "image/gif"
-        ? "Ang GIF avatar ay gagawing still image kapag kinrop."
-        : "Buong larawan muna ang makikita. I-drag para gumawa ng crop area; hawakan ang mga handle para baguhin ang laki, o i-drag sa loob para ilipat.";
+        ? "GIF avatars become static images when cropped."
+        : "The full image is shown first. Drag to select an area, use the handles to resize it, or drag inside the selection to move it.";
       $("cropImage").src = url;
       $("cropApply").disabled = true;
       $("cropModal").hidden = false;
@@ -435,7 +435,7 @@
     image.onerror = function () {
       if (cropSession !== session) return;
       closeCrop();
-      note("Hindi mabuksan ang larawang ito para i-crop.", "bad");
+      note("Could not open this image for cropping.", "bad");
     };
     image.src = url;
   }
@@ -447,7 +447,7 @@
     const applyButton = $("cropApply");
     const image = session.image;
     if (!image.naturalWidth || !image.naturalHeight || !session.selection) {
-      note("Hindi pa handa ang larawan para i-crop. Subukan ulit.", "bad");
+      note("The image is not ready to crop yet. Try again.", "bad");
       return;
     }
 
@@ -456,7 +456,7 @@
     const sourceWidth = (session.selection.right - session.selection.left) * image.naturalWidth;
     const sourceHeight = (session.selection.bottom - session.selection.top) * image.naturalHeight;
     if (sourceWidth <= 0 || sourceHeight <= 0) {
-      note("Pumili muna ng crop area sa larawan.", "bad");
+      note("Select an area of the image to crop first.", "bad");
       return;
     }
 
@@ -467,7 +467,7 @@
 
     const context = canvas.getContext("2d");
     if (!context) {
-      note("Hindi maihanda ang crop. Subukan ulit.", "bad");
+      note("Could not prepare the crop. Try again.", "bad");
       return;
     }
 
@@ -491,7 +491,7 @@
       if (cropSession !== session) return;
       applyButton.disabled = false;
       if (!blob) {
-        note("Hindi ma-export ang crop. Subukan ulit.", "bad");
+        note("Could not export the cropped image. Try again.", "bad");
         return;
       }
 
@@ -503,7 +503,7 @@
       renderAvatarPreview(previewUrl, true);
 
       closeCrop();
-      note("Crop ready. Pindutin ang Save para i-upload.", "warn");
+      note("Crop ready. Select Save to upload it.", "warn");
     }, mime, mime === "image/jpeg" || mime === "image/webp" ? 0.92 : undefined);
   }
 
@@ -546,7 +546,7 @@
   }
 
   function reason(err) {
-    return (err && err.message) ? err.message : "bigo";
+    return (err && err.message) ? err.message : "Something went wrong.";
   }
 
   /* one button, every attachment: avatar, banner, then each song in order.
@@ -560,13 +560,13 @@
     let step = 0;
 
     $("saveBtn").disabled = true;
-    note(total ? "Sinisimulan…" : "Sinisave…");
+    note(total ? "Preparing save…" : "Saving…");
 
     function tick(label) {
       step++;
       note(total > 1
-        ? "Nag-a-upload " + step + "/" + total + " — " + label + "…"
-        : "Nag-a-upload " + label + "…");
+        ? "Uploading " + step + "/" + total + " — " + label + "…"
+        : "Uploading " + label + "…");
     }
 
     try {
@@ -599,7 +599,7 @@
       if (pending.length) {
         const uploaded = [];
         for (const track of state.tracks) {
-          const label = track.title || (track.file ? track.file.name : "kanta");
+          const label = track.title || (track.file ? track.file.name : "track");
 
           if (!track.file) {
             if (track.src || track.url) {
@@ -644,13 +644,13 @@
         await API.save(state.member.id, profile);
       } else {
         const ok = window.Overrides.set(state.member.id, profile);
-        if (!ok) problems.push("browser storage puno — paliitin ang larawan");
+        if (!ok) problems.push("Browser storage is full — try using a smaller image.");
       }
 
       const done = state.apiUp
-        ? "Saved. Kita na agad sa profile mo."
-        : "Saved sa browser mo. I-copy ang block para i-publish.";
-      note(problems.length ? done + " May hindi natuloy: " + problems.join("; ") : done,
+        ? "Saved. Your profile is updated."
+        : "Saved in this browser only.";
+      note(problems.length ? done + " Some items failed: " + problems.join("; ") : done,
         problems.length ? "warn" : (state.apiUp ? "ok" : "warn"));
 
       $("editorName").textContent = profile.name;
@@ -658,7 +658,6 @@
       renderAvatarPreview(profile.avatar, false);
       renderBannerPreview(profile.banner, false);
       renderTracks(profile.tracks || []);
-      $("copyBlock").hidden = false;
     } catch (err) {
       note(reason(err), "bad");
     } finally {
@@ -671,67 +670,23 @@
 
   function localAudio(file) {
     return Promise.reject(new Error(
-      Math.round(file.size / 1024) + " KB — kailangan ng Vercel para ma-upload ang kanta"
+      Math.round(file.size / 1024) + " KB — deploy to Vercel to upload audio."
     ));
   }
 
   function localDataUrl(file, kind) {
     if (file.size > LOCAL_IMAGE_LIMIT) {
       throw new Error(
-        Math.round(file.size / 1024) + " KB, ang cap sa local mode ay 700 KB — " +
-        "paliitin ito, o i-deploy sa Vercel para umabot sa 3 MB."
+        Math.round(file.size / 1024) + " KB — the local preview limit is 700 KB. " +
+        "Use a smaller image or deploy to Vercel to upload files up to 25 MB."
       );
     }
     return new Promise(function (resolve, reject) {
       const reader = new FileReader();
       reader.onload = function () { resolve(String(reader.result)); };
-      reader.onerror = function () { reject(new Error("hindi mabasa ang file")); };
+      reader.onerror = function () { reject(new Error("Could not read the file.")); };
       reader.readAsDataURL(file);
     });
-  }
-
-  /* ---------------------------------------------------------------- export */
-
-  function dataBlock() {
-    const profile = collect();
-    const keep = {
-      id: state.member.id,
-      name: profile.name,
-      role: profile.role,
-      rank: state.member.rank,
-
-      avatar: profile.avatar,
-      banner: profile.banner,
-      bannerCaption: profile.bannerCaption,
-      accent: profile.accent,
-      quote: profile.quote,
-      bio: profile.bio,
-      tags: profile.tags,
-      stats: profile.stats,
-      details: profile.details,
-      cards: profile.cards,
-      socials: profile.socials,
-      tracks: (profile.tracks || []).map(function (t) {
-        const out = { title: t.title, artist: t.artist };
-        if (t.url) out.url = t.url;
-        if (t.src) out.src = t.src;
-        return out;
-      })
-    };
-    return "  " + JSON.stringify(keep, null, 2).replace(/\n/g, "\n  ") + ",";
-  }
-
-  async function copyBlock() {
-    const text = dataBlock();
-    $("exportBox").hidden = false;
-    $("exportBox").value = text;
-    try {
-      await navigator.clipboard.writeText(text);
-      note("Naka-copy. I-paste sa js/data.js, palitan ang dating block.", "ok");
-    } catch (err) {
-      note("Nasa box sa ibaba — i-copy manually.", "warn");
-    }
-    $("exportBox").select();
   }
 
   function download(file, name) {
@@ -745,36 +700,10 @@
     window.setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
 
-  function downloadAll() {
-    let count = 0;
-    if (state.files.avatar) {
-      const ext = (state.files.avatar.name.split(".").pop() || "jpg").toLowerCase();
-      download(state.files.avatar, state.member.id + "-avatar." + ext);
-      count++;
-    }
-    if (state.files.banner) {
-      const ext = (state.files.banner.name.split(".").pop() || "jpg").toLowerCase();
-      download(state.files.banner, state.member.id + "-banner." + ext);
-      count++;
-    }
-    state.tracks.forEach(function (track, index) {
-      if (!track.file) return;
-      const ext = (track.file.name.split(".").pop() || "mp3").toLowerCase();
-      download(track.file, state.member.id + "-kanta-" + (index + 1) + "." + ext);
-      count++;
-    });
-    note(
-      count ? "Na-download ang " + count + " file. Ilagay sa images/ at media/." : "Walang bagong file.",
-      count ? "ok" : "warn"
-    );
-  }
-
   /* ------------------------------------------------------------------ wiring */
 
   function bind() {
     $("saveBtn").addEventListener("click", save);
-    $("copyBlock").addEventListener("click", copyBlock);
-    $("downloadAll").addEventListener("click", downloadAll);
 
     $("logoutBtn").hidden = !state.apiUp;
     $("logoutBtn").addEventListener("click", async function () {
@@ -784,7 +713,7 @@
 
     $("resetBtn").addEventListener("click", function () {
       if (!state.member) return;
-      if (!window.confirm("Burahin ang mga pagbabago mo sa browser?")) return;
+      if (!window.confirm("Clear your browser-saved changes?")) return;
       window.Overrides.clear(state.member.id);
       openEditor();
     });
@@ -809,7 +738,7 @@
       if (!file) return;
       state.files.banner = file;
       renderBannerPreview(trackUrl(URL.createObjectURL(file)), true);
-      note("Banner ready. Original image ang gagamitin; pindutin ang Save para i-upload.", "warn");
+      note("Banner ready. The original image will be used. Select Save to upload it.", "warn");
       event.target.value = "";
     });
 
@@ -979,7 +908,7 @@
       renderTracks(state.tracks);
       event.target.value = "";
       if (rejected) {
-        note("Hindi valid na kanta ang file na mas maliit sa 128 bytes.", "bad");
+        note("Invalid audio file. The file must be at least 128 bytes.", "bad");
       }
     });
 
@@ -1058,8 +987,8 @@
   function cardRowHtml() {
     return (
       '<div class="row row-card" data-row>' +
-        '<input data-k="title" type="text" placeholder="Pamagat">' +
-        '<input data-k="sub" type="text" placeholder="Detalye">' +
+        '<input data-k="title" type="text" placeholder="Title">' +
+        '<input data-k="sub" type="text" placeholder="Description">' +
         delButton() +
       "</div>"
     );
@@ -1163,8 +1092,8 @@
 
     if (!state.apiUp && state.localPreview) {
       note(
-        "Preview mode — text at larawan lang ang maisasave dito. " +
-        "Para umandar ang upload ng kanta at maging live sa lahat, i-deploy sa Vercel.",
+        "Preview mode — only text and images are saved in this browser. " +
+        "Deploy to Vercel to upload audio and publish changes for everyone.",
         "warn"
       );
     }

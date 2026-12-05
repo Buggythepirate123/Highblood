@@ -67,6 +67,11 @@
   }
 
   const SOCIAL_ICONS = {
+    link: {
+      stroke: true,
+      path:
+        "M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.07 0l-3 3A5 5 0 0 0 11 21.07l1.71-1.71"
+    },
     discord: {
       stroke: false,
       path:
@@ -109,7 +114,7 @@
   };
 
   function socialIcon(type) {
-    const icon = SOCIAL_ICONS[type] || SOCIAL_ICONS.email;
+    const icon = SOCIAL_ICONS[String(type || "").toLowerCase()] || SOCIAL_ICONS.link;
     return (
       '<svg class="social-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="' +
       icon.path +
@@ -118,7 +123,7 @@
   }
 
   function socialStroke(type) {
-    const icon = SOCIAL_ICONS[type] || SOCIAL_ICONS.email;
+    const icon = SOCIAL_ICONS[String(type || "").toLowerCase()] || SOCIAL_ICONS.link;
     return icon.stroke;
   }
 

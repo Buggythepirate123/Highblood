@@ -109,6 +109,9 @@ Everything lives in `js/data.js`. A member block:
 }
 ```
 
+The social `type` accepts any platform name. Known platforms use their icon;
+custom names use a generic link icon.
+
 No `code` field — credentials are not in the repo. Missing pieces disappear:
 no banner, no banner section. No tracks, no player.
 

@@ -12,7 +12,6 @@
   const API = window.SiteApi;
   const $ = function (id) { return document.getElementById(id); };
 
-  const SOCIAL_TYPES = ["discord", "facebook", "instagram", "tiktok", "youtube", "github", "x", "email"];
   const TONES = [
     { value: "", label: "Normal" },
     { value: "neon", label: "Pula" },
@@ -279,7 +278,7 @@
     rows($("socialRows"), items, function (item) {
       return (
         '<div class="row row-social" data-row>' +
-          '<select data-k="type">' + optionList(SOCIAL_TYPES, item.type || "facebook") + "</select>" +
+          '<input data-k="type" type="text" value="' + esc(item.type || "") + '" placeholder="Platform (Facebook, Twitch…)">' +
           '<input data-k="label" type="text" value="' + esc(item.label || "") + '" placeholder="Label">' +
           '<input data-k="href" type="text" value="' + esc(item.href || "") + '" placeholder="https://…">' +
           delButton() +
@@ -325,18 +324,32 @@
 
   /* ------------------------------------------------------------ media preview */
 
+  function releasePreviewUrl(box) {
+    const image = box.querySelector("img");
+    if (!image || image.src.indexOf("blob:") !== 0) return;
+
+    URL.revokeObjectURL(image.src);
+    state.objectUrls = state.objectUrls.filter(function (url) {
+      return url !== image.src;
+    });
+  }
+
   function renderAvatarPreview(src, isNew) {
     const box = $("avatarPreview");
+    releasePreviewUrl(box);
     box.innerHTML = src
       ? '<img src="' + esc(src) + '" alt="">'
       : '<span class="initials">' + esc(F.initials($("fName").value || "?")) + "</span>";
     $("avatarDownload").hidden = !isNew;
+    $("avatarRemove").hidden = !src;
   }
 
   function renderBannerPreview(src, isNew) {
     const box = $("bannerPreview");
+    releasePreviewUrl(box);
     box.innerHTML = src ? '<img src="' + esc(src) + '" alt="">' : "<span>Wala pang banner</span>";
     $("bannerDownload").hidden = !isNew;
+    $("bannerRemove").hidden = !src;
   }
 
   /* ------------------------------------------------------------------- save */
@@ -628,11 +641,26 @@
       renderAvatarPreview(trackUrl(URL.createObjectURL(file)), true);
     });
 
+    $("avatarRemove").addEventListener("click", function () {
+      state.files.avatar = null;
+      $("avatarFile").value = "";
+      if (state.draft) state.draft.avatar = "";
+      renderEditorAvatar();
+      renderAvatarPreview("", false);
+    });
+
     $("bannerFile").addEventListener("change", function (event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
       state.files.banner = file;
       renderBannerPreview(trackUrl(URL.createObjectURL(file)), true);
+    });
+
+    $("bannerRemove").addEventListener("click", function () {
+      state.files.banner = null;
+      $("bannerFile").value = "";
+      if (state.draft) state.draft.banner = "";
+      renderBannerPreview("", false);
     });
 
     $("avatarDownload").addEventListener("click", function () {
@@ -743,7 +771,7 @@
   function socialRowHtml() {
     return (
       '<div class="row row-social" data-row>' +
-        '<select data-k="type">' + optionList(SOCIAL_TYPES, "facebook") + "</select>" +
+        '<input data-k="type" type="text" placeholder="Platform (Facebook, Twitch…)">' +
         '<input data-k="label" type="text" placeholder="Label">' +
         '<input data-k="href" type="text" placeholder="https://…">' +
         delButton() +

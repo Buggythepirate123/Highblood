@@ -145,7 +145,7 @@
             items
               .map(function (item) {
                 const value = String(item.label).toLowerCase() === "role"
-                  ? "Member"
+                  ? (member.role || item.value || "Member")
                   : item.value;
                 return (
                   '<div class="build-row">' +

@@ -56,7 +56,7 @@
     return (
       '<a class="tile" href="profile.html?id=' + encodeURIComponent(member.id) + '"' +
       ' style="--tile-accent:' + esc(accent) + '"' +
-      ' aria-label="' + esc(member.name + " — Member") + '">' +
+      ' aria-label="' + esc(member.name + " — " + (member.role || "Member")) + '">' +
         '<span class="tile-rank">HIGHBLOOD</span>' +
         '<div class="tile-banner">' + banner + "</div>" +
         '<div class="tile-avatar-wrap">' +
@@ -64,7 +64,7 @@
         "</div>" +
         '<div class="tile-body">' +
           '<div class="tile-name">' + esc(member.name) + "</div>" +
-          '<div class="tile-role">Member</div>' +
+          '<div class="tile-role">' + esc(member.role || "Member") + "</div>" +
         "</div>" +
       "</a>"
     );
@@ -75,7 +75,7 @@
   function matches(member) {
     if (!query) return true;
 
-    const haystack = [member.name, "Member", member.bio, member.quote]
+    const haystack = [member.name, member.role, member.bio, member.quote]
       .concat((member.tags || []).map(function (tag) {
         return tag.text === "Leader" ? "HIGHBLOOD" : tag.text;
       }))

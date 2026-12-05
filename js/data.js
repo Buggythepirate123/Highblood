@@ -21,7 +21,7 @@
      stats         []               four number cards (label / value / tone)
      details       { title, items } collapsible table of anything
      cards         { title, items } grid of favorites / games / interests
-     socials       []               discord facebook instagram tiktok youtube github x email
+     socials       []               any platform label; known platforms get a matching icon
      tracks        []               own playlist, plays in the corner player
 
    MUSIC (each member can have their own)
@@ -51,7 +51,7 @@ const SITE = {
 };
 
 /* Icons accepted in tags: check, game, pin, star, heart, shield, spark */
-/* Social types: discord, facebook, instagram, tiktok, youtube, github, x, email */
+/* Social types can be custom; known platform names get matching icons. */
 
 const createMember = function (id, name) {
   return {

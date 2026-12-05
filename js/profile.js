@@ -213,10 +213,13 @@
 
   const welcome = $("welcomeScreen");
   let dismissed = false;
+  let musicStartRequested = false;
 
   function dismissWelcome() {
     if (dismissed) return;
     dismissed = true;
+    musicStartRequested = true;
+    playCurrentTrack();
     welcome.classList.add("is-leaving");
     window.setTimeout(function () { welcome.hidden = true; }, 620);
   }
@@ -352,6 +355,27 @@
       ' referrerpolicy="strict-origin-when-cross-origin"></iframe>';
   }
 
+  function handlePlayError(err) {
+    if (err && err.name === "NotAllowedError") {
+      setPlaying(false, "file");
+      $("musicArtist").textContent = "Pindutin ang Play para simulan ang kanta.";
+      $("musicArtist").hidden = false;
+      return;
+    }
+    showAudioError();
+  }
+
+  function playCurrentTrack() {
+    if (!tracks.length) return;
+    const track = tracks[index];
+    if (trackKind(track) === "link") {
+      showEmbed(track, linkInfo(track.url), true);
+      setPlaying(true, "link");
+    } else if (trackKind(track) === "file") {
+      audio.play().catch(handlePlayError);
+    }
+  }
+
   function loadTrack(i, autoplay) {
     index = (i + tracks.length) % tracks.length;
     const track = tracks[index];
@@ -407,7 +431,7 @@
     $("musicDuration").textContent = "0:00";
 
     if (autoplay) {
-      audio.play().catch(showAudioError);
+      audio.play().catch(handlePlayError);
     } else {
       setPlaying(false, "file");
     }
@@ -426,6 +450,7 @@
     control.hidden = false;
     if (musicWired) {
       loadTrack(0, false);
+      if (musicStartRequested) playCurrentTrack();
       return;
     }
     musicWired = true;
@@ -447,7 +472,7 @@
       }
 
       if (audio.paused) {
-        audio.play().catch(showAudioError);
+        audio.play().catch(handlePlayError);
       } else {
         audio.pause();
       }
@@ -499,6 +524,7 @@
     $("previousTrack").addEventListener("click", function () { loadTrack(index - 1, isPlaying()); });
 
     loadTrack(0, false);
+    if (musicStartRequested) playCurrentTrack();
   }
 
   /* ------------------------------------------------------------------ boot */

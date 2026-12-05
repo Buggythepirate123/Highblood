@@ -802,7 +802,8 @@
           user: "Hindi nakausap ang Discord. Subukan ulit.",
           error: "May sumablay sa login. Subukan ulit.",
           nomember: "Ang Discord account na ito ay hindi naka-link sa kahit anong profile.",
-          guild: "Wala ka sa Discord server."
+          guild: "Wala ka sa Discord server.",
+          role: "Wala kang required na Discord role para makapag-edit."
         };
         $("gateError").textContent = messages[reason] || messages.error;
         $("gateError").hidden = false;

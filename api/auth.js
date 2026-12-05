@@ -10,7 +10,7 @@ module.exports = async function handler(req, res) {
       const current = auth.session(req);
       return res.status(200).json({
         id: current ? current.id : null,
-        admin: current ? auth.isAdmin(current.id) : false
+        admin: current ? auth.isSessionAdmin(current) : false
       });
     }
 

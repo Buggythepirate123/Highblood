@@ -32,6 +32,9 @@ js/data.js        base roster — the file you edit by hand
    DISCORD_CLIENT_ID       <application id>
    DISCORD_CLIENT_SECRET   <OAuth2 client secret>
    DISCORD_REDIRECT_URI    https://<your-domain>/api/discord-callback
+   DISCORD_GUILD_ID        <Discord server ID, required for role checks>
+   DISCORD_EDITOR_ROLE_ID  <role ID allowed to edit the holder's own profile>
+   DISCORD_ADMIN_ROLE_ID   <role ID allowed to edit every profile>
    HIGHBLOOD_DISCORD_IDS   {"<Discord user id>":"teban","<Discord user id>":"lazy"}
    HIGHBLOOD_SECRET        <random 32-byte base64url secret>
    ```
@@ -42,11 +45,14 @@ js/data.js        base roster — the file you edit by hand
    node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
    ```
 
-   `HIGHBLOOD_DISCORD_IDS` is the allowlist: each Discord user ID maps to one
-   profile ID from `js/data.js`. A Discord account not in this map cannot sign
-   in. Optionally set `DISCORD_GUILD_ID` to require users to still belong to a
-   specific server, and `HIGHBLOOD_ADMINS` to a comma-separated list of profile
-   IDs that can edit any profile.
+   `HIGHBLOOD_DISCORD_IDS` maps each authorized Discord user ID to one profile
+   ID from `js/data.js`; users not in this map cannot sign in. For role checks,
+   enable Developer Mode in Discord and copy the server and role IDs. Set
+   `DISCORD_GUILD_ID` plus `DISCORD_EDITOR_ROLE_ID` and/or
+   `DISCORD_ADMIN_ROLE_ID`. The editor role grants access to the mapped profile
+   only; the separate admin role grants access to every profile. Do not use the
+   same ID for both roles. `HIGHBLOOD_ADMINS` remains an optional comma-separated
+   list of profile IDs with admin access.
 
 6. Redeploy. Visit `/editor.html` and choose **Mag-login gamit Discord**.
 
@@ -55,11 +61,13 @@ The authorization-code flow checks a signed, short-lived state cookie. The
 server then creates a 7-day HMAC-signed `HttpOnly`, `SameSite=Strict` session
 cookie (`Secure` on Vercel). Every write endpoint checks that session against
 the requested profile. The Discord access token is discarded after identity
-and optional server-membership checks. There is no password-code fallback.
+and optional server/role checks. Role-based admin sessions expire after one
+hour so removed admin roles are rechecked quickly. There is no password-code
+fallback.
 
 No Discord bot is required for login or for the optional server-membership
-check. A bot would only be needed for additional bot-driven features such as
-role syncing or server actions.
+and role checks. A bot would only be needed for additional bot-driven features
+such as role syncing or server actions.
 
 ## Uploads
 

@@ -10,9 +10,6 @@
   const esc = F.escapeHtml;
 
   const membersGrid = document.getElementById("membersGrid");
-  const searchInput = document.getElementById("rosterSearch");
-
-  let query = "";
   const members = MEMBERS;
 
   /* ------------------------------------------------------------- site text */
@@ -67,45 +64,14 @@
     );
   }
 
-  /* -------------------------------------------------------------- filtering */
-
-  function matches(member) {
-    if (!query) return true;
-
-    const haystack = [member.name, member.role, member.bio, member.quote]
-      .concat((member.tags || []).map(function (tag) {
-        return tag.text === "Leader" ? "HIGHBLOOD" : tag.text;
-      }))
-      .join(" ")
-      .toLowerCase();
-
-    return haystack.indexOf(query) !== -1;
-  }
-
   function render() {
-    const memberList = members.filter(matches);
     const membersSection = document.getElementById("membersSection");
     if (membersSection) membersSection.hidden = members.length === 0;
-
-    membersGrid.innerHTML = memberList.length
-      ? memberList.map(tileMarkup).join("")
-      : '<p class="empty-state">Walang tumugmang member.</p>';
-  }
-
-  /* ------------------------------------------------------------------ wire */
-
-  function bind() {
-    if (searchInput) {
-      searchInput.addEventListener("input", function () {
-        query = searchInput.value.trim().toLowerCase();
-        render();
-      });
-    }
+    membersGrid.innerHTML = members.map(tileMarkup).join("");
   }
 
   F.initTheme();
   paintSiteText();
-  bind();
   render();
 
   /* saved profiles win over data.js — API first, then this browser's copy */

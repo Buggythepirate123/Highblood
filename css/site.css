@@ -367,56 +367,6 @@ p {
   font-weight: 700;
 }
 
-/* ------------------------------------------------------------------ search */
-
-.roster-tools {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.55rem;
-  margin: 2.4rem 0 0.4rem;
-}
-
-.search-field {
-  position: relative;
-  flex: 1 1 240px;
-  min-width: 0;
-}
-
-.search-field svg {
-  position: absolute;
-  left: 13px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 16px;
-  height: 16px;
-  color: var(--red);
-  pointer-events: none;
-}
-
-.search-field input {
-  width: 100%;
-  height: 44px;
-  padding: 0 1rem 0 2.4rem;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--text);
-  font: inherit;
-  font-size: 0.88rem;
-  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
-}
-
-.search-field input::placeholder {
-  color: var(--muted);
-}
-
-.search-field input:focus {
-  outline: none;
-  border-color: var(--red);
-  background: var(--surface-hi);
-  box-shadow: 0 0 0 3px rgba(224, 30, 47, 0.14);
-}
-
 .filter-chips {
   display: flex;
   gap: 0.4rem;

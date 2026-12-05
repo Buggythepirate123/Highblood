@@ -147,7 +147,7 @@
   if (!("IntersectionObserver" in window)) return;
 
   const REVEAL_SELECTOR =
-    ".tile, .stat-card, .info-card, .build-card, .social-btn, .section-head, .profile-hero, .banner-frame, .roster-tools";
+    ".tile, .stat-card, .info-card, .build-card, .social-btn, .section-head, .profile-hero, .banner-frame";
   const seen = new WeakSet();
   let batch = 0;
 

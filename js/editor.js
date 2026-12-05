@@ -11,6 +11,7 @@
   const esc = F.escapeHtml;
   const API = window.SiteApi;
   const $ = function (id) { return document.getElementById(id); };
+  const MIN_AUDIO_BYTES = 128;
 
   const TONES = [
     { value: "", label: "Normal" },
@@ -672,7 +673,12 @@
 
     $("trackFile").addEventListener("change", function (event) {
       const files = Array.prototype.slice.call(event.target.files || []);
+      let rejected = false;
       files.forEach(function (file) {
+        if (file.size < MIN_AUDIO_BYTES) {
+          rejected = true;
+          return;
+        }
         state.tracks.push({
           src: trackUrl(URL.createObjectURL(file)),
           url: "",
@@ -683,6 +689,9 @@
       });
       renderTracks(state.tracks);
       event.target.value = "";
+      if (rejected) {
+        note("Hindi valid na kanta ang file na mas maliit sa 128 bytes.", "bad");
+      }
     });
 
     $("fName").addEventListener("input", function () {

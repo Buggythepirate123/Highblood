@@ -312,6 +312,13 @@
       : "Play background music");
   }
 
+  function showAudioError() {
+    if (!tracks[index] || trackKind(tracks[index]) !== "file") return;
+    setPlaying(false, "file");
+    $("musicArtist").textContent = "Hindi ma-play ang audio file. Subukan ang valid na MP3, M4A, o WAV.";
+    $("musicArtist").hidden = false;
+  }
+
   function paintProgress() {
     const duration = audio.duration || 0;
     const ratio = duration ? Math.min(1, audio.currentTime / duration) : 0;
@@ -400,7 +407,7 @@
     $("musicDuration").textContent = "0:00";
 
     if (autoplay) {
-      audio.play().catch(function () { setPlaying(false, "file"); });
+      audio.play().catch(showAudioError);
     } else {
       setPlaying(false, "file");
     }
@@ -440,7 +447,7 @@
       }
 
       if (audio.paused) {
-        audio.play().catch(function () { setPlaying(false, "file"); });
+        audio.play().catch(showAudioError);
       } else {
         audio.pause();
       }
@@ -456,6 +463,7 @@
 
     audio.addEventListener("play", function () { setPlaying(true, "file"); });
     audio.addEventListener("pause", function () { setPlaying(false, "file"); });
+    audio.addEventListener("error", showAudioError);
     audio.addEventListener("ended", function () { loadTrack(index + 1, true); });
     audio.addEventListener("timeupdate", paintProgress);
     audio.addEventListener("loadedmetadata", paintProgress);

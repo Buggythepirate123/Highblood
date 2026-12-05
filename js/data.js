@@ -6,7 +6,7 @@
    TO ADD A MEMBER
      1. Copy any block inside MEMBERS.
      2. Give it a unique `id` (lowercase, no spaces) - that becomes the URL.
-     3. Set `rank: "leader"` for the top row, `"member"` for the grid.
+     3. Set `rank: "member"` so the profile appears in the Members grid.
      4. Drop a photo in images/ and set avatar: "images/juan.jpg".
         No photo? Leave avatar empty and the site draws initials for you.
 
@@ -57,8 +57,8 @@ const MEMBERS = [
       {
     "id": "teban",
     "name": "Teban",
-    "role": "Leader",
-    "rank": "leader",
+    "role": "Member",
+    "rank": "member",
     "avatar": "",
     "banner": "",
     "bannerCaption": "ULOL",
@@ -68,7 +68,7 @@ const MEMBERS = [
     "tags": [
       {
         "icon": "shield",
-        "text": "Leader"
+        "text": "HIGHBLOOD"
       }
     ],
     "stats": [
@@ -84,7 +84,7 @@ const MEMBERS = [
         {
           "icon": "▦",
           "label": "Role",
-          "value": "Leader"
+          "value": "Member"
         },
         {
           "icon": "▣",
@@ -120,14 +120,14 @@ const MEMBERS = [
   {
     id: "lazy",
     name: "Lazy",
-    role: "Leader",
-    rank: "leader",
+    role: "Member",
+    rank: "member",
     avatar: "",
     banner: "",
     bannerCaption: "",
     accent: "#ff2e4d",
     tags: [
-      { icon: "shield", text: "Leader" }
+      { icon: "shield", text: "HIGHBLOOD" }
     ],
     quote: "",
     bio: "",
@@ -135,7 +135,7 @@ const MEMBERS = [
     details: {
       title: "The Setup",
       items: [
-        { icon: "▦", label: "Role", value: "Leader" },
+        { icon: "▦", label: "Role", value: "Member" },
         { icon: "▣", label: "Status", value: "Active" }
       ]
     },
@@ -150,14 +150,14 @@ const MEMBERS = [
   {
     id: "tij",
     name: "Tij",
-    role: "Leader",
-    rank: "leader",
+    role: "Member",
+    rank: "member",
     avatar: "",
     banner: "",
     bannerCaption: "",
     accent: "#c4121f",
     tags: [
-      { icon: "shield", text: "Leader" }
+      { icon: "shield", text: "HIGHBLOOD" }
     ],
     quote: "",
     bio: "",
@@ -165,7 +165,7 @@ const MEMBERS = [
     details: {
       title: "The Setup",
       items: [
-        { icon: "▦", label: "Role", value: "Leader" },
+        { icon: "▦", label: "Role", value: "Member" },
         { icon: "▣", label: "Status", value: "Active" }
       ]
     },
@@ -180,14 +180,14 @@ const MEMBERS = [
   {
     id: "ube",
     name: "Ube",
-    role: "Leader",
-    rank: "leader",
+    role: "Member",
+    rank: "member",
     avatar: "",
     banner: "",
     bannerCaption: "",
     accent: "#ff5a4a",
     tags: [
-      { icon: "shield", text: "Leader" }
+      { icon: "shield", text: "HIGHBLOOD" }
     ],
     quote: "",
     bio: "",
@@ -195,7 +195,7 @@ const MEMBERS = [
     details: {
       title: "The Setup",
       items: [
-        { icon: "▦", label: "Role", value: "Leader" },
+        { icon: "▦", label: "Role", value: "Member" },
         { icon: "▣", label: "Status", value: "Active" }
       ]
     },

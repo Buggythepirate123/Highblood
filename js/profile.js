@@ -88,7 +88,8 @@
     const tagsEl = $("memberTags");
     tagsEl.innerHTML = (member.tags || [])
       .map(function (tag) {
-        return '<span class="tag">' + F.tagIcon(tag.icon) + esc(tag.text) + "</span>";
+        const label = tag.text === "Leader" ? "HIGHBLOOD" : tag.text;
+        return '<span class="tag">' + F.tagIcon(tag.icon) + esc(label) + "</span>";
       })
       .join("");
     tagsEl.hidden = !(member.tags && member.tags.length);
@@ -143,12 +144,15 @@
           '<dl class="build-parts">' +
             items
               .map(function (item) {
+                const value = String(item.label).toLowerCase() === "role"
+                  ? "Member"
+                  : item.value;
                 return (
                   '<div class="build-row">' +
                     '<dt class="build-label"><span class="part-icon" aria-hidden="true">' +
                       esc(item.icon || "▦") +
                     "</span>" + esc(item.label) + "</dt>" +
-                    '<dd class="build-value">' + esc(item.value) + "</dd>" +
+                    '<dd class="build-value">' + esc(value) + "</dd>" +
                   "</div>"
                 );
               })

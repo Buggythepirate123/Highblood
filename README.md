@@ -4,7 +4,7 @@ Family roster + per-member profile pages. Static front end, a few serverless
 routes, Vercel Blob for storage. No build step, no framework.
 
 ```
-index.html        roster — leaders row, search, filter
+index.html        roster — members grid and search
 profile.html      profile page, reads ?id=
 editor.html       self-serve editor, gated by Discord OAuth
 api/auth.js       logout / who-am-i

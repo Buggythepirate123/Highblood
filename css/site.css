@@ -1807,6 +1807,23 @@ p {
   flex-wrap: wrap;
 }
 
+.admin-switch {
+  min-width: 130px;
+  height: 38px;
+  padding: 0 0.7rem;
+  border: 1px solid var(--border);
+  background: #050304;
+  color: #fff;
+  color-scheme: dark;
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+.admin-switch option {
+  background: #050304;
+  color: #fff;
+}
+
 .editor-save-state {
   margin-top: 0.6rem;
   min-height: 1.2rem;

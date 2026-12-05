@@ -34,10 +34,10 @@ window.SiteApi = (function () {
   async function available() {
     if (probed !== null) return probed;
     try {
-      await request("/api/profile?id=probe");
+      await request("/api/auth");
       probed = true;
     } catch (err) {
-      // only a real 200 proves the route exists; static hosts answer 404 HTML
+      // only a real 200 proves the API route exists; static hosts answer 404 HTML
       probed = false;
     }
     return probed;

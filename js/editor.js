@@ -23,6 +23,9 @@
     member: null,
 
     apiUp: false,
+    localPreview: window.location.protocol === "file:" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1",
     admin: false,
     draft: null,
     files: { avatar: null, banner: null },
@@ -79,7 +82,7 @@
   /* ------------------------------------------------------------------- gate */
 
   function renderGate() {
-    if (state.apiUp) return;
+    if (state.apiUp || !state.localPreview) return;
 
     $("gateGrid").innerHTML = MEMBERS.map(function (m) {
       return (
@@ -760,12 +763,15 @@
       if (discordBtn) discordBtn.hidden = true;
       const note_ = document.querySelector(".gate-note");
       if (note_) {
-        note_.textContent =
-          "Walang server — preview mode ito at sa browser mo lang naka-save. " +
-          "Ang totoong login at live na pag-save ay gumagana lang kapag naka-deploy sa Vercel.";
+        note_.textContent = state.localPreview
+          ? "Walang server — preview mode ito at sa browser mo lang naka-save. " +
+            "Ang totoong login at live na pag-save ay gumagana lang kapag naka-deploy sa Vercel."
+          : "Hindi ma-check ang server kaya naka-lock ang editor. Subukan ulit mamaya o kontakin ang site admin.";
       }
       const title = document.querySelector(".editor-sub");
-      if (title) title.textContent = "Pumili ng pangalan para i-preview ang editor.";
+      if (title) title.textContent = state.localPreview
+        ? "Pumili ng pangalan para i-preview ang editor."
+        : "Hindi available ang editor.";
     }
 
     renderGate();
@@ -827,7 +833,7 @@
       }
     }
 
-    if (!state.apiUp) {
+    if (!state.apiUp && state.localPreview) {
       note(
         "Preview mode — text at larawan lang ang maisasave dito. " +
         "Para umandar ang upload ng kanta at maging live sa lahat, i-deploy sa Vercel.",

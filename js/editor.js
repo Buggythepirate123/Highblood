@@ -353,38 +353,48 @@
     $("bannerRemove").hidden = !src;
   }
 
-  function renderCropImage(preserveCenter) {
+  function renderCropSelection() {
+    if (!cropSession || !cropSession.selection) return;
+    const selection = cropSession.selection;
+    const box = $("cropSelection");
+    box.style.left = selection.left * cropSession.stageWidth + "px";
+    box.style.top = selection.top * cropSession.stageHeight + "px";
+    box.style.width = (selection.right - selection.left) * cropSession.stageWidth + "px";
+    box.style.height = (selection.bottom - selection.top) * cropSession.stageHeight + "px";
+  }
+
+  function renderCropImage() {
     if (!cropSession || !cropSession.image) return false;
 
     const stage = $("cropStage");
-    const stageWidth = stage.clientWidth;
-    const stageHeight = stage.clientHeight;
-    if (!stageWidth || !stageHeight) return false;
-
     const image = cropSession.image;
-    const fitScale = Math.max(stageWidth / image.naturalWidth, stageHeight / image.naturalHeight);
-    const displayWidth = image.naturalWidth * fitScale * cropSession.zoom;
-    const displayHeight = image.naturalHeight * fitScale * cropSession.zoom;
-    let x = (stageWidth - displayWidth) / 2;
-    let y = (stageHeight - displayHeight) / 2;
+    if (!image.naturalWidth || !image.naturalHeight) return false;
+    const dialog = stage.parentElement;
+    const dialogStyle = window.getComputedStyle(dialog);
+    const availableWidth = dialog.clientWidth -
+      parseFloat(dialogStyle.paddingLeft) -
+      parseFloat(dialogStyle.paddingRight);
+    const isMobile = window.matchMedia("(max-width: 720px)").matches;
+    const availableHeight = window.innerHeight * (isMobile ? 0.5 : 0.58);
+    const scale = Math.min(
+      availableWidth / image.naturalWidth,
+      availableHeight / image.naturalHeight
+    );
+    if (!Number.isFinite(scale) || scale <= 0) return false;
 
-    if (preserveCenter && cropSession.displayWidth && cropSession.displayHeight) {
-      const sourceCenterX = (stageWidth / 2 - cropSession.x) / cropSession.displayWidth * image.naturalWidth;
-      const sourceCenterY = (stageHeight / 2 - cropSession.y) / cropSession.displayHeight * image.naturalHeight;
-      x = stageWidth / 2 - sourceCenterX / image.naturalWidth * displayWidth;
-      y = stageHeight / 2 - sourceCenterY / image.naturalHeight * displayHeight;
+    cropSession.stageWidth = image.naturalWidth * scale;
+    cropSession.stageHeight = image.naturalHeight * scale;
+    if (!cropSession.selection) {
+      cropSession.selection = { left: 0, top: 0, right: 1, bottom: 1 };
     }
 
-    cropSession.displayWidth = displayWidth;
-    cropSession.displayHeight = displayHeight;
-    cropSession.x = Math.min(0, Math.max(stageWidth - displayWidth, x));
-    cropSession.y = Math.min(0, Math.max(stageHeight - displayHeight, y));
+    stage.style.width = cropSession.stageWidth + "px";
+    stage.style.height = cropSession.stageHeight + "px";
 
     const cropImage = $("cropImage");
-    cropImage.style.width = displayWidth + "px";
-    cropImage.style.height = displayHeight + "px";
-    cropImage.style.left = cropSession.x + "px";
-    cropImage.style.top = cropSession.y + "px";
+    cropImage.style.width = "100%";
+    cropImage.style.height = "100%";
+    renderCropSelection();
     return true;
   }
 
@@ -405,33 +415,24 @@
       kind: kind,
       image: image,
       url: url,
-      zoom: 1,
-      x: null,
-      y: null,
-      displayWidth: 0,
-      displayHeight: 0,
+      selection: null,
       dragging: false
     };
     cropSession = session;
     image.onload = function () {
       if (cropSession !== session) return;
-      const isAvatar = kind === "avatar";
-      const stage = $("cropStage");
-      stage.dataset.kind = kind;
-      stage.style.aspectRatio = isAvatar ? "1 / 1" : "3 / 1";
-      $("cropTitle").textContent = isAvatar ? "I-crop ang avatar" : "I-crop ang banner";
-      $("cropZoom").value = "1";
+      $("cropTitle").textContent = kind === "avatar" ? "I-crop ang avatar" : "I-crop ang banner";
       $("cropHint").textContent = file.type === "image/gif"
-        ? "I-drag o mag-zoom para pumili ng crop. Gagawing still image ang GIF."
-        : "I-drag ang larawan para ayusin ang puwesto; gamitin ang slider para mag-zoom.";
+        ? "I-drag sa larawan para gumawa ng crop area; baguhin ang laki gamit ang mga handle o ilipat sa loob. Gagawing still image ang GIF."
+        : "Buong larawan muna ang makikita. I-drag para gumawa ng crop area; hawakan ang mga handle para baguhin ang laki, o i-drag sa loob para ilipat.";
       $("cropImage").src = url;
       $("cropApply").disabled = true;
       $("cropModal").hidden = false;
       window.requestAnimationFrame(function () {
         if (cropSession !== session) return;
-        if (renderCropImage(false)) $("cropApply").disabled = false;
+        if (renderCropImage()) $("cropApply").disabled = false;
       });
-      $("cropZoom").focus();
+      $("cropApply").focus();
     };
     image.onerror = function () {
       if (cropSession !== session) return;
@@ -446,25 +447,21 @@
 
     const session = cropSession;
     const applyButton = $("cropApply");
-    const stageRect = $("cropStage").getBoundingClientRect();
-    const imageRect = $("cropImage").getBoundingClientRect();
     const image = session.image;
-    if (
-      !image.naturalWidth ||
-      !image.naturalHeight ||
-      !imageRect.width ||
-      !imageRect.height ||
-      !stageRect.width ||
-      !stageRect.height
-    ) {
+    if (!image.naturalWidth || !image.naturalHeight || !session.selection) {
       note("Hindi pa handa ang larawan para i-crop. Subukan ulit.", "bad");
       return;
     }
 
-    const sourceX = Math.max(0, (stageRect.left - imageRect.left) / imageRect.width * image.naturalWidth);
-    const sourceY = Math.max(0, (stageRect.top - imageRect.top) / imageRect.height * image.naturalHeight);
-    const sourceWidth = Math.min(image.naturalWidth - sourceX, stageRect.width / imageRect.width * image.naturalWidth);
-    const sourceHeight = Math.min(image.naturalHeight - sourceY, stageRect.height / imageRect.height * image.naturalHeight);
+    const sourceX = session.selection.left * image.naturalWidth;
+    const sourceY = session.selection.top * image.naturalHeight;
+    const sourceWidth = (session.selection.right - session.selection.left) * image.naturalWidth;
+    const sourceHeight = (session.selection.bottom - session.selection.top) * image.naturalHeight;
+    if (sourceWidth <= 0 || sourceHeight <= 0) {
+      note("Pumili muna ng crop area sa larawan.", "bad");
+      return;
+    }
+
     const outputScale = Math.min(1, 2400 / sourceWidth, 2400 / sourceHeight);
     const canvas = document.createElement("canvas");
     canvas.width = Math.max(1, Math.round(sourceWidth * outputScale));
@@ -836,43 +833,122 @@
       if (state.files.banner) download(state.files.banner, state.member.id + "-banner." + (state.files.banner.name.split(".").pop() || "jpg"));
     });
 
-    $("cropZoom").addEventListener("input", function () {
-      if (!cropSession) return;
-      cropSession.zoom = Number($("cropZoom").value);
-      renderCropImage(true);
-    });
-
     $("cropStage").addEventListener("pointerdown", function (event) {
-      if (!cropSession) return;
+      if (
+        !cropSession ||
+        !cropSession.selection ||
+        !cropSession.stageWidth ||
+        !cropSession.stageHeight
+      ) return;
+      const stage = $("cropStage");
+      const stageRect = stage.getBoundingClientRect();
+      const x = Math.min(cropSession.stageWidth, Math.max(0, event.clientX - stageRect.left));
+      const y = Math.min(cropSession.stageHeight, Math.max(0, event.clientY - stageRect.top));
+      const box = cropSession.selection;
+      const bounds = {
+        left: box.left * cropSession.stageWidth,
+        top: box.top * cropSession.stageHeight,
+        right: box.right * cropSession.stageWidth,
+        bottom: box.bottom * cropSession.stageHeight
+      };
+      const handle = event.target.closest("[data-handle]");
+      const isFullSelection = bounds.left <= 1 && bounds.top <= 1 &&
+        bounds.right >= cropSession.stageWidth - 1 &&
+        bounds.bottom >= cropSession.stageHeight - 1;
+      const insideSelection = x >= bounds.left && x <= bounds.right &&
+        y >= bounds.top && y <= bounds.bottom;
+      const mode = handle
+        ? "resize"
+        : isFullSelection || !insideSelection
+          ? "draw"
+          : "move";
       event.preventDefault();
       cropSession.dragging = true;
       cropSession.pointerId = event.pointerId;
-      cropSession.pointerX = event.clientX;
-      cropSession.pointerY = event.clientY;
-      cropSession.startX = cropSession.x;
-      cropSession.startY = cropSession.y;
-      $("cropStage").setPointerCapture(event.pointerId);
+      cropSession.drag = {
+        mode: mode,
+        handle: handle ? handle.dataset.handle : "",
+        pointerX: x,
+        pointerY: y,
+        bounds: bounds
+      };
+      if (mode === "draw") {
+        cropSession.drag.bounds = { left: x, top: y, right: x, bottom: y };
+        cropSession.selection = {
+          left: x / cropSession.stageWidth,
+          top: y / cropSession.stageHeight,
+          right: x / cropSession.stageWidth,
+          bottom: y / cropSession.stageHeight
+        };
+        renderCropSelection();
+      }
+      stage.setPointerCapture(event.pointerId);
     });
 
     $("cropStage").addEventListener("pointermove", function (event) {
       if (!cropSession || !cropSession.dragging || event.pointerId !== cropSession.pointerId) return;
       const stage = $("cropStage");
-      cropSession.x = Math.min(
-        0,
-        Math.max(stage.clientWidth - cropSession.displayWidth, cropSession.startX + event.clientX - cropSession.pointerX)
-      );
-      cropSession.y = Math.min(
-        0,
-        Math.max(stage.clientHeight - cropSession.displayHeight, cropSession.startY + event.clientY - cropSession.pointerY)
-      );
-      $("cropImage").style.left = cropSession.x + "px";
-      $("cropImage").style.top = cropSession.y + "px";
+      const stageRect = stage.getBoundingClientRect();
+      const x = Math.min(cropSession.stageWidth, Math.max(0, event.clientX - stageRect.left));
+      const y = Math.min(cropSession.stageHeight, Math.max(0, event.clientY - stageRect.top));
+      const drag = cropSession.drag;
+      const bounds = Object.assign({}, drag.bounds);
+
+      if (drag.mode === "draw") {
+        bounds.left = Math.min(drag.pointerX, x);
+        bounds.top = Math.min(drag.pointerY, y);
+        bounds.right = Math.max(drag.pointerX, x);
+        bounds.bottom = Math.max(drag.pointerY, y);
+      } else if (drag.mode === "move") {
+        const dx = x - drag.pointerX;
+        const dy = y - drag.pointerY;
+        const moveX = Math.min(
+          cropSession.stageWidth - bounds.right,
+          Math.max(-bounds.left, dx)
+        );
+        const moveY = Math.min(
+          cropSession.stageHeight - bounds.bottom,
+          Math.max(-bounds.top, dy)
+        );
+        bounds.left += moveX;
+        bounds.right += moveX;
+        bounds.top += moveY;
+        bounds.bottom += moveY;
+      } else {
+        const handle = drag.handle;
+        if (handle.indexOf("w") !== -1) bounds.left = Math.min(x, bounds.right - 12);
+        if (handle.indexOf("e") !== -1) bounds.right = Math.max(x, bounds.left + 12);
+        if (handle.indexOf("n") !== -1) bounds.top = Math.min(y, bounds.bottom - 12);
+        if (handle.indexOf("s") !== -1) bounds.bottom = Math.max(y, bounds.top + 12);
+        bounds.left = Math.max(0, bounds.left);
+        bounds.top = Math.max(0, bounds.top);
+        bounds.right = Math.min(cropSession.stageWidth, bounds.right);
+        bounds.bottom = Math.min(cropSession.stageHeight, bounds.bottom);
+      }
+
+      cropSession.selection = {
+        left: bounds.left / cropSession.stageWidth,
+        top: bounds.top / cropSession.stageHeight,
+        right: bounds.right / cropSession.stageWidth,
+        bottom: bounds.bottom / cropSession.stageHeight
+      };
+      renderCropSelection();
     });
 
     ["pointerup", "pointercancel"].forEach(function (eventName) {
       $("cropStage").addEventListener(eventName, function (event) {
         if (!cropSession || event.pointerId !== cropSession.pointerId) return;
+        const bounds = cropSession.selection;
+        if (
+          cropSession.drag.mode === "draw" &&
+          ((bounds.right - bounds.left) * cropSession.stageWidth < 12 ||
+            (bounds.bottom - bounds.top) * cropSession.stageHeight < 12)
+        ) {
+          cropSession.selection = { left: 0, top: 0, right: 1, bottom: 1 };
+          renderCropSelection();
+        }
         cropSession.dragging = false;
+        cropSession.drag = null;
       });
     });
 
@@ -886,7 +962,7 @@
       }
     });
     window.addEventListener("resize", function () {
-      if (cropSession && renderCropImage(true)) $("cropApply").disabled = false;
+      if (cropSession && renderCropImage()) $("cropApply").disabled = false;
     });
 
     $("trackFile").addEventListener("change", function (event) {

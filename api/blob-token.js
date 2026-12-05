@@ -61,6 +61,7 @@ module.exports = async function handler(req, res) {
         return {
           allowedContentTypes: [contentType],
           maximumSizeInBytes: MAX_BYTES,
+          addRandomSuffix: true,
           tokenPayload: JSON.stringify({ id: id })
         };
       },

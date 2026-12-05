@@ -157,8 +157,7 @@ window.SiteApi = (function () {
       access: "public",
       handleUploadUrl: "/api/blob-token",
       clientPayload: JSON.stringify({ id: id, contentType: file.type || "" }),
-      multipart: file.size > 4 * 1024 * 1024,
-      addRandomSuffix: true
+      multipart: file.size > 4 * 1024 * 1024
     });
 
     return result.url;

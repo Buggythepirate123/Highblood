@@ -103,6 +103,10 @@ window.SiteApi = (function () {
     });
   }
 
+  async function reset(id) {
+    return request("/api/profile?id=" + encodeURIComponent(id), { method: "DELETE" });
+  }
+
   /* --------------------------------------------------------------- uploads */
 
   const EXT = {
@@ -224,6 +228,7 @@ window.SiteApi = (function () {
     get: get,
     all: all,
     save: save,
+    reset: reset,
     upload: upload
   };
 })();

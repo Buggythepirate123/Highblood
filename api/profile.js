@@ -2,7 +2,7 @@
 // Storage: Vercel Blob, one JSON file per member at profiles/<id>.json
 // GET is public. POST requires a signed session cookie for that same id.
 
-const { put, list } = require("@vercel/blob");
+const { del, put, list } = require("@vercel/blob");
 const auth = require("../lib/auth");
 
 const ID_RE = /^[a-z0-9-]{1,32}$/;
@@ -78,7 +78,23 @@ module.exports = async function handler(req, res) {
       return res.status(200).json({ ok: true, savedAt: new Date().toISOString() });
     }
 
-    res.setHeader("Allow", "GET, POST");
+    if (req.method === "DELETE") {
+      const id = String((req.query && req.query.id) || "").toLowerCase();
+
+      if (!ID_RE.test(id)) return res.status(400).json({ error: "bad id" });
+      if (!auth.requireSession(req, id)) {
+        return res.status(401).json({ error: "not signed in" });
+      }
+
+      const pathname = `profiles/${id}.json`;
+      const found = await list({ prefix: pathname, limit: 1 });
+      const profileBlob = found.blobs.find((blob) => blob.pathname === pathname);
+      if (profileBlob) await del(profileBlob.url);
+
+      return res.status(200).json({ ok: true, reset: true });
+    }
+
+    res.setHeader("Allow", "GET, POST, DELETE");
     return res.status(405).json({ error: "method not allowed" });
   } catch (err) {
     return res.status(500).json({ error: String((err && err.message) || err) });

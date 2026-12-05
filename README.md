@@ -10,7 +10,7 @@ editor.html       self-serve editor, gated by Discord OAuth
 api/auth.js       logout / who-am-i
 api/discord-login.js  starts Discord OAuth
 api/discord-callback.js  validates Discord login and starts a session
-api/profile.js    GET all, GET one, POST save (session required)
+api/profile.js    GET all, GET one, POST save, DELETE reset (session required)
 api/blob-token.js direct-to-Blob upload token (session required)
 api/upload.js     base64 fallback upload (session required)
 lib/auth.js       signed sessions — server only

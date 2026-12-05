@@ -711,11 +711,30 @@
       window.location.href = "index.html";
     });
 
-    $("resetBtn").addEventListener("click", function () {
+    $("resetBtn").addEventListener("click", async function () {
       if (!state.member) return;
-      if (!window.confirm("Clear your browser-saved changes?")) return;
-      window.Overrides.clear(state.member.id);
-      openEditor();
+      const message = state.apiUp
+        ? "Reset this profile to its original defaults? This permanently removes the saved profile for everyone."
+        : "Reset this profile to its original defaults in this browser?";
+      if (!window.confirm(message)) return;
+
+      const button = $("resetBtn");
+      button.disabled = true;
+      try {
+        if (state.apiUp) await API.reset(state.member.id);
+        window.Overrides.clear(state.member.id);
+        await openEditor();
+        note(
+          state.apiUp
+            ? "Profile reset to its original defaults."
+            : "Profile reset to its original defaults in this browser.",
+          state.apiUp ? "ok" : "warn"
+        );
+      } catch (err) {
+        note("Could not reset profile: " + reason(err), "bad");
+      } finally {
+        button.disabled = false;
+      }
     });
 
     $("avatarFile").addEventListener("change", function (event) {

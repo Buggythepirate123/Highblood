@@ -12,6 +12,9 @@
   const membersGrid = document.getElementById("membersGrid");
   const members = MEMBERS;
 
+  const discordLoginLink = document.getElementById("discordLoginLink");
+  if (discordLoginLink) discordLoginLink.innerHTML = F.socialIcon("discord");
+
   /* ------------------------------------------------------------- site text */
 
   function paintSiteText() {

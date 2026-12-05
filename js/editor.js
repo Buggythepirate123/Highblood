@@ -755,6 +755,7 @@
 
   (async function boot() {
     state.apiUp = await API.available();
+    const wanted = (new URLSearchParams(window.location.search).get("id") || "").toLowerCase();
 
     // no API: there is no server to check anything against, so the gate would
     // be theatre. Say so, and let the developer preview locally.
@@ -815,7 +816,10 @@
       const signedIn = who && who.id;
       state.admin = Boolean(who && who.admin);
       if (signedIn) {
-        const member = MEMBERS.find(function (m) { return m.id === signedIn; });
+        const targetId = state.admin && MEMBERS.some(function (m) { return m.id === wanted; })
+          ? wanted
+          : signedIn;
+        const member = MEMBERS.find(function (m) { return m.id === targetId; });
         if (member) {
           state.member = member;
           await openEditor();
@@ -825,7 +829,6 @@
     }
 
     // arriving from a profile page: preselect that member
-    const wanted = (new URLSearchParams(window.location.search).get("id") || "").toLowerCase();
     if (wanted) {
       const tile = $("gateGrid").querySelector('[data-id="' + wanted + '"]');
       if (tile) {

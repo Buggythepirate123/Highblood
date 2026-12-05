@@ -44,6 +44,15 @@
     return;
   }
 
+  const editLink = $("editProfileLink");
+  if (editLink && API) {
+    API.whoami().then(function (who) {
+      if (!who || !who.id || (who.id !== memberId && !who.admin)) return;
+      editLink.href = "editor.html?id=" + encodeURIComponent(memberId);
+      editLink.hidden = false;
+    });
+  }
+
   /* ---------------------------------------------------------------- helpers */
 
   function applyAccent(hex) {

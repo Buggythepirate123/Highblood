@@ -24,9 +24,6 @@
     document.querySelectorAll("[data-site-tagline]").forEach(function (el) {
       el.textContent = SITE.tagline;
     });
-    document.querySelectorAll("[data-site-initial]").forEach(function (el) {
-      el.textContent = SITE.name.slice(0, 1).toUpperCase();
-    });
     document.querySelectorAll("[data-site-founded]").forEach(function (el) {
       el.textContent = SITE.founded;
     });

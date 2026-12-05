@@ -198,14 +198,19 @@ p {
 .logo-mark {
   width: 32px;
   height: 32px;
+  flex: 0 0 32px;
   display: grid;
   place-items: center;
   background: var(--red);
-  color: #0a0304;
-  font-family: "Anton", sans-serif;
-  font-size: 1rem;
   clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 100%, 0 100%);
   box-shadow: 0 0 22px rgba(224, 30, 47, 0.45);
+}
+
+.logo-mark img {
+  display: block;
+  width: 94%;
+  height: 94%;
+  object-fit: contain;
 }
 
 .nav-spacer {
@@ -295,16 +300,18 @@ p {
   margin: 0 auto 1.6rem;
   display: grid;
   place-items: center;
+  overflow: hidden;
   background: var(--red);
   clip-path: polygon(50% 0, 100% 22%, 100% 78%, 50% 100%, 0 78%, 0 22%);
   box-shadow: 0 0 60px rgba(224, 30, 47, 0.55);
-  position: relative;
 }
 
-.crest span {
-  font-family: "Anton", sans-serif;
-  font-size: 2.5rem;
-  color: #0a0304;
+.crest img {
+  display: block;
+  width: 120%;
+  height: 120%;
+  max-width: none;
+  object-fit: contain;
 }
 
 .roster-hero h1 {
@@ -1483,10 +1490,6 @@ p {
     width: 84px;
     height: 84px;
     margin-bottom: 1.2rem;
-  }
-
-  .crest span {
-    font-size: 2rem;
   }
 
   .profile-hero {

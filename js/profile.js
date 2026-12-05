@@ -22,9 +22,6 @@
   document.querySelectorAll("[data-site-name]").forEach(function (el) {
     el.textContent = SITE.name;
   });
-  document.querySelectorAll("[data-site-initial]").forEach(function (el) {
-    el.textContent = SITE.name.slice(0, 1).toUpperCase();
-  });
   document.querySelectorAll("[data-site-footer]").forEach(function (el) {
     el.textContent = SITE.footer;
   });

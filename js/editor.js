@@ -1090,14 +1090,14 @@
       const note_ = document.querySelector(".gate-note");
       if (note_) {
         note_.textContent = state.localPreview
-          ? "Walang server — preview mode ito at sa browser mo lang naka-save. " +
-            "Ang totoong login at live na pag-save ay gumagana lang kapag naka-deploy sa Vercel."
-          : "Hindi ma-check ang server kaya naka-lock ang editor. Subukan ulit mamaya o kontakin ang site admin.";
+          ? "No server available — this is preview mode and changes are saved only in this browser. " +
+            "Discord login and live saves work when the site is deployed to Vercel."
+          : "The server could not be reached, so the editor is locked. Try again later or contact the site admin.";
       }
       const title = document.querySelector(".editor-sub");
       if (title) title.textContent = state.localPreview
-        ? "Pumili ng pangalan para i-preview ang editor."
-        : "Hindi available ang editor.";
+        ? "Choose a name to preview the editor."
+        : "The editor is unavailable.";
     }
 
     renderGate();
@@ -1120,14 +1120,14 @@
       const reason = new URLSearchParams(window.location.search).get("login");
       if (reason) {
         const messages = {
-          off: "Hindi pa naka-setup ang Discord login. Pakisabi sa site admin.",
-          denied: "Hindi ka pumayag sa Discord. Subukan ulit.",
-          state: "Nag-expire ang login. Subukan ulit.",
-          token: "Hindi nakausap ang Discord. Subukan ulit.",
-          user: "Hindi nakausap ang Discord. Subukan ulit.",
-          error: "May sumablay sa login. Subukan ulit.",
-          guild: "Wala ka sa Discord server.",
-          role: "Wala kang required na Discord role para makapag-edit."
+          off: "Discord login is not configured yet. Contact the site admin.",
+          denied: "Discord authorization was cancelled. Try again.",
+          state: "Your login session expired. Try again.",
+          token: "Could not connect to Discord. Try again.",
+          user: "Could not verify your Discord account. Try again.",
+          error: "Something went wrong during login. Try again.",
+          guild: "You are not a member of the Discord server.",
+          role: "Your Discord account does not have the required role to edit profiles."
         };
         $("gateError").textContent = messages[reason] || messages.error;
         $("gateError").hidden = false;

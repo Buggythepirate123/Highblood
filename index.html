@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="fil" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>HIGHBLOOD — Roster</title>
+  <meta name="description" content="HIGHBLOOD — isang tahanan, isang pamilya.">
+  <meta name="theme-color" content="#070506">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@300;400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="logo-area" href="index.html" aria-label="Home">
+        <span class="logo-mark" data-site-initial>H</span>
+        <span data-site-name>HIGHBLOOD</span>
+      </a>
+      <div class="nav-spacer"></div>
+      <div class="nav-actions">
+        <button class="icon-btn" data-theme-toggle type="button" aria-label="Toggle light and dark theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"></circle>
+            <path d="M12 1.5v2.2M12 20.3v2.2M3.8 3.8l1.6 1.6M18.6 18.6l1.6 1.6M1.5 12h2.2M20.3 12h2.2M3.8 20.2l1.6-1.6M18.6 5.4l1.6-1.6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="roster-hero">
+      <div class="crest" aria-hidden="true"><span data-site-initial>H</span></div>
+      <h1 data-site-name>HIGHBLOOD</h1>
+      <p class="tagline" data-site-tagline>Pamilyang May Bitaw</p>
+      <div class="meta-row">
+        <span class="meta-chip">Est. <b data-site-founded>2026</b></span>
+        <span class="meta-chip"><b data-count-total>0</b> members</span>
+        <span class="meta-chip" data-leaders-chip><b data-count-leaders>0</b> leaders</span>
+      </div>
+    </section>
+
+    <div class="roster-tools">
+      <div class="search-field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m20 20-3.5-3.5"></path>
+        </svg>
+        <label class="sr-only" for="rosterSearch">Search members</label>
+        <input id="rosterSearch" type="search" placeholder="Hanapin ang pangalan o role…" autocomplete="off">
+      </div>
+      <div class="filter-chips" role="group" aria-label="Filter by group">
+        <button class="chip" type="button" data-filter="all" aria-pressed="true">Lahat</button>
+        <button class="chip" type="button" data-filter="leader" data-leaders-chip aria-pressed="false">Leaders</button>
+        <button class="chip" type="button" data-filter="member" data-members-chip aria-pressed="false">Members</button>
+      </div>
+    </div>
+
+    <section id="leadersSection" aria-labelledby="leadersHeading">
+      <div class="section-head">
+        <h2 id="leadersHeading">Leaders</h2>
+        <span class="count" data-count-leaders>0</span>
+      </div>
+      <div class="tile-grid leaders" id="leadersGrid"></div>
+    </section>
+
+    <section id="membersSection" aria-labelledby="membersHeading">
+      <div class="section-head">
+        <h2 id="membersHeading">Members</h2>
+        <span class="count" data-count-members>0</span>
+      </div>
+      <div class="tile-grid" id="membersGrid"></div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p data-site-footer>© 2026 HIGHBLOOD</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/overrides.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/fx.js"></script>
+</body>
+</html>

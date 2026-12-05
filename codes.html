@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="fil" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Codes — HIGHBLOOD</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#070506">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@300;400;500;600&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/polish.css">
+  <style>
+    .codes-wrap { max-width: 760px; margin: 0 auto; padding: 2rem 0 4rem; }
+    .codes-title { font-family: "Anton", sans-serif; font-size: clamp(1.8rem, 6vw, 2.6rem); text-transform: uppercase; }
+    .codes-sub { margin-top: 0.5rem; color: var(--muted); font-size: 0.9rem; max-width: 60ch; }
+    .codes-list { display: grid; gap: 0.6rem; margin: 1.8rem 0; }
+    .code-row {
+      display: grid; grid-template-columns: 120px 1fr auto; gap: 0.5rem; align-items: center;
+      padding: 0.7rem; border: 1px solid var(--border); background: var(--surface);
+    }
+    .code-row strong { font-family: "Anton", sans-serif; text-transform: uppercase; letter-spacing: 0.05em; }
+    .code-row input {
+      width: 100%; padding: 0.55rem 0.7rem; border: 1px solid var(--border);
+      background: var(--bg-2); color: var(--text); font: inherit; font-size: 0.85rem; border-radius: 0;
+    }
+    .code-row input:focus { outline: none; border-color: var(--red); }
+    .code-state {
+      font-family: "Rajdhani", sans-serif; font-size: 0.66rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); min-width: 92px; text-align: right;
+    }
+    .code-state[data-tone="ok"] { color: #3ddc84; }
+    .code-state[data-tone="bad"] { color: var(--red-hot); }
+    .codes-out {
+      width: 100%; margin-top: 1rem; padding: 0.9rem; border: 1px solid var(--border);
+      background: var(--bg-2); color: var(--text);
+      font-family: ui-monospace, Consolas, monospace; font-size: 0.72rem; line-height: 1.6; resize: vertical;
+    }
+    .codes-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 1rem; }
+    .codes-note { margin-top: 1.4rem; font-size: 0.76rem; color: var(--muted); line-height: 1.7; }
+    .codes-note code { color: var(--red-hot); font-size: 0.74rem; }
+    @media (max-width: 640px) { .code-row { grid-template-columns: 1fr; } .code-state { text-align: left; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="logo-area" href="index.html">
+        <span class="logo-mark">H</span>
+        <span data-site-name>HIGHBLOOD</span>
+      </a>
+      <div class="nav-spacer"></div>
+      <div class="nav-actions">
+        <a class="pill-link" href="editor.html">Editor</a>
+        <a class="pill-link" href="index.html">Roster</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="codes-wrap">
+      <h1 class="codes-title">Gumawa ng codes</h1>
+      <p class="codes-sub">
+        I-type ang passphrase ng bawat miyembro. Ang lumalabas ay hash — hindi mababasa
+        pabalik. I-paste sa Vercel env var, hindi sa repo.
+      </p>
+
+      <div class="codes-list" id="codeList"></div>
+
+      <div class="codes-actions">
+        <button class="btn btn-primary" id="makeBtn" type="button">Gumawa ng hashes</button>
+        <button class="btn btn-ghost" id="copyBtn" type="button" hidden>Copy JSON</button>
+        <button class="btn btn-ghost" id="secretBtn" type="button">Bagong secret</button>
+      </div>
+
+      <textarea class="codes-out" id="codesOut" rows="6" readonly hidden></textarea>
+      <textarea class="codes-out" id="secretOut" rows="2" readonly hidden></textarea>
+
+      <p class="codes-note">
+        Kung may Node sa machine mo, kaya rin ito sa terminal: <code>npm run codes</code>.<br>
+        Dalawang env var ang kailangan sa Vercel: <code>HIGHBLOOD_CODES</code> at
+        <code>HIGHBLOOD_SECRET</code>. Pagkatapos i-save, <strong>redeploy</strong> — hindi
+        kusang nagbabago ang function.
+      </p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p data-site-footer>© 2026 HIGHBLOOD</p></div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script>
+    (function () {
+      "use strict";
+
+      const ITERATIONS = 600000;
+      const $ = function (id) { return document.getElementById(id); };
+      const enc = new TextEncoder();
+
+      document.querySelectorAll("[data-site-name]").forEach(function (el) { el.textContent = SITE.name; });
+      document.querySelectorAll("[data-site-footer]").forEach(function (el) { el.textContent = SITE.footer; });
+
+      function b64(bytes) {
+        let out = "";
+        const view = new Uint8Array(bytes);
+        for (let i = 0; i < view.length; i++) out += String.fromCharCode(view[i]);
+        return btoa(out);
+      }
+
+      async function hash(pass) {
+        const salt = crypto.getRandomValues(new Uint8Array(16));
+        const baseKey = await crypto.subtle.importKey(
+          "raw", enc.encode(pass), "PBKDF2", false, ["deriveBits"]
+        );
+        const bits = await crypto.subtle.deriveBits(
+          { name: "PBKDF2", salt: salt, iterations: ITERATIONS, hash: "SHA-256" },
+          baseKey, 256
+        );
+        return "pbkdf2$sha256$" + ITERATIONS + "$" + b64(salt) + "$" + b64(bits);
+      }
+
+      $("codeList").innerHTML = MEMBERS.map(function (m) {
+        return (
+          '<div class="code-row" data-id="' + m.id + '">' +
+            "<strong>" + m.name + "</strong>" +
+            '<input type="password" autocomplete="new-password" placeholder="passphrase (8+ chars)" data-pass>' +
+            '<span class="code-state" data-state>—</span>' +
+          "</div>"
+        );
+      }).join("");
+
+      $("makeBtn").addEventListener("click", async function () {
+        const rows = Array.prototype.slice.call(document.querySelectorAll(".code-row"));
+        const out = {};
+        let made = 0;
+
+        $("makeBtn").disabled = true;
+
+        for (const row of rows) {
+          const input = row.querySelector("[data-pass]");
+          const state = row.querySelector("[data-state]");
+          const pass = input.value;
+
+          if (pass.length < 8) {
+            state.textContent = "masyadong maikli";
+            state.dataset.tone = "bad";
+            continue;
+          }
+
+          state.textContent = "ginagawa…";
+          state.dataset.tone = "";
+
+          const value = await hash(pass);
+          out[row.dataset.id] = value;
+          input.value = "";
+          state.textContent = "ok";
+          state.dataset.tone = "ok";
+          made++;
+        }
+
+        $("makeBtn").disabled = false;
+
+        if (!made) {
+          $("codesOut").hidden = true;
+          $("copyBtn").hidden = true;
+          return;
+        }
+
+        $("codesOut").value = JSON.stringify(out);
+        $("codesOut").hidden = false;
+        $("copyBtn").hidden = false;
+      });
+
+      $("copyBtn").addEventListener("click", async function () {
+        const text = $("codesOut").value;
+        try {
+          await navigator.clipboard.writeText(text);
+          $("copyBtn").textContent = "Copied";
+        } catch (err) {
+          $("codesOut").select();
+          $("copyBtn").textContent = "Piliin manually";
+        }
+        window.setTimeout(function () { $("copyBtn").textContent = "Copy JSON"; }, 2200);
+      });
+
+      $("secretBtn").addEventListener("click", function () {
+        const bytes = crypto.getRandomValues(new Uint8Array(32));
+        const url = btoa(String.fromCharCode.apply(null, bytes))
+          .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+        $("secretOut").value = "HIGHBLOOD_SECRET=" + url;
+        $("secretOut").hidden = false;
+        $("secretOut").select();
+      });
+    })();
+  </script>
+</body>
+</html>

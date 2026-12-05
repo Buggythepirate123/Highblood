@@ -1,0 +1,151 @@
+﻿<!DOCTYPE html>
+<html lang="fil" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Profile — HIGHBLOOD</title>
+  <meta name="description" content="HIGHBLOOD member profile.">
+  <meta name="theme-color" content="#070506">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@300;400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+  <button class="welcome-screen" id="welcomeScreen" type="button" aria-label="Enter profile">
+    <span class="welcome-content">
+      <span class="welcome-eye" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        </svg>
+      </span>
+      <span class="welcome-title" id="welcomeTitle">Kumusta</span>
+      <span class="welcome-prompt">Tap anywhere · Enter · Space</span>
+    </span>
+  </button>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="logo-area" href="index.html" aria-label="Back to roster">
+        <span class="logo-mark" data-site-initial>H</span>
+        <span data-site-name>HIGHBLOOD</span>
+      </a>
+      <div class="nav-spacer"></div>
+      <div class="nav-actions">
+        <a class="pill-link" href="editor.html">Edit</a>
+        <a class="pill-link" href="index.html">
+          <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5M11 18l-6-6 6-6"></path>
+          </svg>
+          Roster
+        </a>
+        <button class="icon-btn" data-theme-toggle type="button" aria-label="Toggle light and dark theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"></circle>
+            <path d="M12 1.5v2.2M12 20.3v2.2M3.8 3.8l1.6 1.6M18.6 18.6l1.6 1.6M1.5 12h2.2M20.3 12h2.2M3.8 20.2l1.6-1.6M18.6 5.4l1.6-1.6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container profile-main" id="profileMain">
+    <section class="profile-hero">
+      <div class="avatar-frame" id="avatarFrame"></div>
+      <div>
+        <h1 id="memberName">—</h1>
+        <div class="tags" id="memberTags"></div>
+        <p class="profile-quote" id="memberQuote"></p>
+        <p class="profile-bio" id="memberBio"></p>
+      </div>
+    </section>
+
+    <div class="stats-grid" id="statsGrid"></div>
+
+    <section id="bannerSection" hidden aria-labelledby="bannerHeading">
+      <div class="section-head">
+        <h2 id="bannerHeading">Welcome Banner</h2>
+      </div>
+      <div class="banner-frame" id="bannerFrame"></div>
+    </section>
+
+    <section id="detailsSection" hidden aria-labelledby="detailsHeading">
+      <div class="section-head">
+        <h2 id="detailsHeading">Details</h2>
+      </div>
+      <div id="detailsList"></div>
+    </section>
+
+    <section id="cardsSection" hidden aria-labelledby="cardsHeading">
+      <div class="section-head">
+        <h2 id="cardsHeading">Favorites</h2>
+      </div>
+      <div class="card-grid" id="cardsGrid"></div>
+    </section>
+
+    <section id="socialsSection" hidden aria-labelledby="socialsHeading">
+      <div class="section-head">
+        <h2 id="socialsHeading">Find Me</h2>
+      </div>
+      <div class="social-grid" id="socialsGrid"></div>
+    </section>
+
+    <section id="notFound" class="not-found" hidden>
+      <h1>Walang ganyang tao</h1>
+      <p>Hindi namin mahanap ang profile na hinahanap mo.</p>
+      <a class="pill-link" href="index.html">Balik sa roster</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p data-site-footer>© 2026 HIGHBLOOD</p>
+    </div>
+  </footer>
+
+  <div class="music-control" id="musicControl" hidden>
+    <div class="music-head">
+      <div class="music-meta">
+        <span class="music-track-title" id="musicTitle">—</span>
+        <span class="music-track-artist" id="musicArtist"></span>
+      </div>
+      <span class="music-count" id="musicCount"></span>
+    </div>
+
+    <div class="music-embed" id="musicEmbed" hidden></div>
+
+    <div class="music-progress" id="musicProgress" role="slider" tabindex="0"
+         aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+      <div class="music-progress-fill" id="musicProgressFill"></div>
+    </div>
+
+    <div class="music-time" id="musicTime">
+      <span id="musicCurrent">0:00</span>
+      <span id="musicDuration">0:00</span>
+    </div>
+
+    <div class="music-actions">
+      <button class="music-skip" id="previousTrack" type="button" aria-label="Previous song">‹</button>
+      <button class="music-toggle" id="musicToggle" type="button" aria-label="Play background music" aria-pressed="false">
+        <svg class="music-toggle-icon" id="musicPlayIcon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"></path></svg>
+        <svg class="music-toggle-icon" id="musicPauseIcon" viewBox="0 0 24 24" aria-hidden="true" hidden><path d="M6 5h4v14H6zm8 0h4v14h-4z"></path></svg>
+        <span id="musicLabel">Play</span>
+      </button>
+      <button class="music-skip" id="nextTrack" type="button" aria-label="Next song">›</button>
+      <button class="music-skip music-volume" id="musicVolume" type="button" aria-label="Mute music" aria-pressed="false">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6A1.4 1.4 0 0 1 5.4 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5Zm5 4.3a5 5 0 0 1 0 6M19.4 6.6a9 9 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>
+      </button>
+    </div>
+  </div>
+  <audio id="backgroundMusic" preload="metadata"></audio>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/overrides.js"></script>
+  <script src="js/profile.js"></script>
+  <script src="js/fx.js"></script>
+</body>
+</html>

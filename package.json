@@ -1,0 +1,13 @@
+{
+  "name": "highblood",
+  "version": "1.1.0",
+  "private": true,
+  "description": "HIGHBLOOD family roster and per-member profiles",
+  "scripts": {
+    "dev": "vercel dev",
+    "codes": "node scripts/make-codes.js"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.0.0"
+  }
+}

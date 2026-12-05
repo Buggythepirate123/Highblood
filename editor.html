@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="fil" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Editor — HIGHBLOOD</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#070506">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Outfit:wght@300;400;500;600;700;800&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/site.css">
+  <link rel="stylesheet" href="css/polish.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="logo-area" href="index.html">
+        <span class="logo-mark" data-site-initial>H</span>
+        <span data-site-name>HIGHBLOOD</span>
+      </a>
+      <div class="nav-spacer"></div>
+      <div class="nav-actions">
+        <a class="pill-link" href="index.html">Roster</a>
+        <button class="icon-btn" data-theme-toggle type="button" aria-label="Toggle light and dark theme">
+          <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <circle cx="12" cy="12" r="4.5" fill="currentColor" stroke="none"></circle>
+            <path d="M12 1.5v2.2M12 20.3v2.2M3.8 3.8l1.6 1.6M18.6 18.6l1.6 1.6M1.5 12h2.2M20.3 12h2.2M3.8 20.2l1.6-1.6M18.6 5.4l1.6-1.6"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container profile-main">
+    <!-- STEP 1: pick + code -->
+    <section class="editor-gate" id="editorGate">
+      <h1 class="editor-title">I-edit ang profile</h1>
+      <p class="editor-sub">Piliin ang pangalan, ilagay ang code. Ikaw lang ang makakabukas ng sa iyo.</p>
+
+      <div class="gate-grid" id="gateGrid"></div>
+
+      <a class="btn btn-discord" id="gateDiscord" href="/api/discord-login" hidden>Mag-login gamit Discord</a>
+
+      <div class="gate-form">
+        <label class="field">
+          <span class="field-label">Code</span>
+          <input id="gateCode" type="password" autocomplete="off" placeholder="••••••">
+        </label>
+        <button class="btn btn-primary" id="gateEnter" type="button">Buksan</button>
+      </div>
+      <p class="gate-error" id="gateError" role="status" hidden>Mali ang code. Subukan ulit.</p>
+      <p class="gate-note">
+        Ang login ay sinusuri ng server. Ang Discord account mo ang magbubukas ng sarili mong profile, at walang ibang makakapag-edit nito.
+      </p>
+    </section>
+
+    <!-- STEP 2: the form -->
+    <section id="editorPanel" hidden>
+      <div class="editor-bar">
+        <div class="editor-who">
+          <span class="editor-avatar" id="editorAvatar"></span>
+          <div>
+            <strong id="editorName">—</strong>
+            <span class="editor-hint">Nag-e-edit ka ngayon</span>
+          </div>
+        </div>
+        <div class="editor-bar-actions">
+          <select class="admin-switch" id="adminSwitch" aria-label="Pumili ng profile na ie-edit" hidden></select>
+          <a class="pill-link" id="previewLink" href="index.html" target="_blank" rel="noopener">Preview</a>
+          <button class="pill-link" id="saveBtn" type="button">Save</button>
+          <button class="pill-link" id="resetBtn" type="button">Reset</button>
+          <button class="pill-link" id="logoutBtn" type="button">Logout</button>
+        </div>
+      </div>
+
+      <p class="editor-save-state" id="saveState" role="status"></p>
+
+      <!-- basics -->
+      <div class="section-head"><h2>Basic</h2></div>
+      <div class="form-grid">
+        <label class="field">
+          <span class="field-label">Pangalan</span>
+          <input id="fName" type="text" maxlength="28">
+        </label>
+        <label class="field">
+          <span class="field-label">Role</span>
+          <input id="fRole" type="text" maxlength="32" placeholder="Leader, Admin, Gaming…">
+        </label>
+        <label class="field">
+          <span class="field-label">Kulay (accent)</span>
+          <input id="fAccent" type="color">
+        </label>
+        <label class="field field-wide">
+          <span class="field-label">Quote</span>
+          <input id="fQuote" type="text" maxlength="120">
+        </label>
+        <label class="field field-wide">
+          <span class="field-label">Bio</span>
+          <textarea id="fBio" rows="3" maxlength="400"></textarea>
+        </label>
+        <label class="field field-wide">
+          <span class="field-label">Tags <em>format: icon:text, icon:text — icons: check game pin star heart shield spark</em></span>
+          <input id="fTags" type="text" placeholder="shield:Founder, pin:Manila">
+        </label>
+      </div>
+
+      <!-- media -->
+      <div class="section-head"><h2>Larawan</h2></div>
+      <div class="media-grid">
+        <div class="media-box">
+          <span class="field-label">Avatar</span>
+          <div class="media-preview avatar" id="avatarPreview"></div>
+          <input class="file-input" id="avatarFile" type="file" accept="image/*">
+          <button class="btn btn-ghost" id="avatarDownload" type="button" hidden>Download</button>
+        </div>
+        <div class="media-box wide">
+          <span class="field-label">Banner — jpg, png, o gif</span>
+          <div class="media-preview banner" id="bannerPreview"></div>
+          <input class="file-input" id="bannerFile" type="file" accept="image/*">
+          <input class="field-inline" id="fBannerCaption" type="text" maxlength="60" placeholder="Caption sa banner">
+          <button class="btn btn-ghost" id="bannerDownload" type="button" hidden>Download</button>
+        </div>
+      </div>
+
+      <!-- stats -->
+      <div class="section-head"><h2>Stats</h2></div>
+      <div id="statsRows" class="row-list"></div>
+      <button class="btn btn-add" type="button" data-add="stats">+ Dagdag stat</button>
+
+      <!-- details -->
+      <div class="section-head"><h2>Details</h2></div>
+      <label class="field">
+        <span class="field-label">Pamagat ng details</span>
+        <input id="fDetailsTitle" type="text" maxlength="40" placeholder="The Setup">
+      </label>
+      <div id="detailRows" class="row-list"></div>
+      <button class="btn btn-add" type="button" data-add="details">+ Dagdag detalye</button>
+
+      <!-- cards -->
+      <div class="section-head"><h2>Favorites</h2></div>
+      <label class="field">
+        <span class="field-label">Pamagat ng section</span>
+        <input id="fCardsTitle" type="text" maxlength="40" placeholder="Favorites">
+      </label>
+      <div id="cardRows" class="row-list"></div>
+      <button class="btn btn-add" type="button" data-add="cards">+ Dagdag favorite</button>
+
+      <!-- socials -->
+      <div class="section-head"><h2>Socials</h2></div>
+      <div id="socialRows" class="row-list"></div>
+      <button class="btn btn-add" type="button" data-add="socials">+ Dagdag social</button>
+
+      <!-- music -->
+      <div class="section-head"><h2>Kanta</h2></div>
+      <p class="editor-hint">
+        Dalawang paraan: mag-upload ng mp3, o mag-paste ng link mula sa YouTube, Spotify o SoundCloud.
+        Sariling playlist ito sa profile mo.
+      </p>
+      <input class="file-input" id="trackFile" type="file" accept="audio/*" multiple>
+      <div id="trackRows" class="row-list"></div>
+      <button class="btn btn-add" type="button" data-add="tracks">+ Dagdag kanta (link)</button>
+
+      <!-- export -->
+      <div class="section-head"><h2>I-publish</h2></div>
+      <p class="editor-hint">
+        Ang Save dito ay para lang sa browser mo. Para makita ng lahat, i-copy ang block sa
+        <code>js/data.js</code> at i-upload ang mga file.
+      </p>
+      <div class="editor-bar-actions">
+        <button class="btn btn-primary" id="copyBlock" type="button">Copy data block</button>
+        <button class="btn btn-ghost" id="downloadAll" type="button">Download lahat ng file</button>
+      </div>
+      <textarea id="exportBox" class="export-box" rows="14" readonly hidden></textarea>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container"><p data-site-footer>© 2026 HIGHBLOOD</p></div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/common.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/overrides.js"></script>
+  <script src="js/editor.js"></script>
+</body>
+</html>

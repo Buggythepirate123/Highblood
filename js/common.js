@@ -6,39 +6,18 @@
 (function () {
   "use strict";
 
-  const THEME_KEY = "family-theme";
-
   /* ---------------------------------------------------------------- theme */
 
-  function readTheme() {
-    try {
-      const saved = localStorage.getItem(THEME_KEY);
-      if (saved === "light" || saved === "dark") return saved;
-    } catch (err) {
-      /* private mode — fall through to system preference */
-    }
-    return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  }
-
-  function writeTheme(theme) {
-    document.documentElement.dataset.theme = theme;
-    const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", theme === "light" ? "#f7f5fc" : "#08060d");
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch (err) {
-      /* storage blocked — theme still applies for this session */
-    }
-  }
-
   function initTheme() {
-    writeTheme(readTheme());
-    document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        const next = document.documentElement.dataset.theme === "light" ? "dark" : "light";
-        writeTheme(next);
-      });
-    });
+    document.documentElement.dataset.theme = "dark";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", "#070506");
+
+    try {
+      localStorage.removeItem("family-theme");
+    } catch (err) {
+      /* storage blocked — dark theme still applies */
+    }
   }
 
   /* -------------------------------------------------------------- strings */

@@ -8,6 +8,7 @@
 window.SiteApi = (function () {
   "use strict";
 
+  const DIRECT_UPLOAD_LIMIT = 25 * 1024 * 1024;
   const FALLBACK_LIMIT = 3 * 1024 * 1024;
   let probed = null;
   let sdkPromise = null;
@@ -192,13 +193,24 @@ window.SiteApi = (function () {
   }
 
   async function upload(id, file) {
+    if (file.size > DIRECT_UPLOAD_LIMIT) {
+      throw new Error(
+        Math.round(file.size / 1048576 * 10) / 10 + " MB — " +
+        "25 MB ang max ng direct upload"
+      );
+    }
+
     try {
       return await uploadDirect(id, file);
     } catch (err) {
       if (file.size > FALLBACK_LIMIT) {
+        const detail = String((err && err.message) || "unknown error")
+          .replace(/vercel_blob_[a-z0-9_-]+/gi, "[redacted]")
+          .slice(0, 180);
         throw new Error(
           Math.round(file.size / 1048576 * 10) / 10 + " MB — " +
-          "bigo ang direct upload, at 3 MB lang ang fallback"
+          "direct upload failed: " + detail + ". " +
+          "3 MB lang ang fallback; direct upload supports up to 25 MB."
         );
       }
       return uploadBase64(id, file);

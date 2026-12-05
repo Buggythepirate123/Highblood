@@ -29,7 +29,6 @@
     admin: false,
     draft: null,
     files: { avatar: null, banner: null },
-    pendingBannerCrop: null,
     tracks: [],
     objectUrls: []
   };
@@ -132,7 +131,6 @@
     state.draft = window.Overrides.merge(state.member, source);
 
     state.files = { avatar: null, banner: null };
-    state.pendingBannerCrop = null;
     state.tracks = [];
     releaseUrls();
 
@@ -195,7 +193,7 @@
     renderTracks(state.tracks);
 
     renderAvatarPreview(data.avatar, false);
-    renderBannerPreview(data.banner, false, data.bannerCrop);
+    renderBannerPreview(data.banner, false);
   }
 
   function readTags() {
@@ -347,15 +345,12 @@
     $("avatarRemove").hidden = !src;
   }
 
-  function renderBannerPreview(src, isNew, crop) {
+  function renderBannerPreview(src, isNew) {
     const box = $("bannerPreview");
     releasePreviewUrl(box);
-    box.innerHTML = "";
-    if (src) {
-      box.appendChild(F.bannerCropImage(src, crop, ""));
-    } else {
-      box.innerHTML = "<span>Wala pang banner</span>";
-    }
+    box.innerHTML = src
+      ? '<img src="' + esc(src) + '" alt="">'
+      : "<span>Wala pang banner</span>";
     $("bannerDownload").hidden = !isNew;
     $("bannerRemove").hidden = !src;
   }
@@ -413,13 +408,12 @@
     $("cropModal").hidden = true;
   }
 
-  function openCrop(file, kind) {
+  function openCrop(file) {
     if (cropSession) closeCrop();
     const url = URL.createObjectURL(file);
     const image = new Image();
     const session = {
       file: file,
-      kind: kind,
       image: image,
       url: url,
       selection: null,
@@ -428,13 +422,10 @@
     cropSession = session;
     image.onload = function () {
       if (cropSession !== session) return;
-      $("cropTitle").textContent = kind === "avatar" ? "I-crop ang avatar" : "I-crop ang banner";
-      const isGif = file.type.toLowerCase() === "image/gif";
-      $("cropHint").textContent = isGif && kind === "banner"
-        ? "Animated GIF ang source; sa profile display lang gagawin ang crop para manatili ang animation."
-        : isGif
-          ? "Ang GIF avatar ay gagawing still image kapag kinrop."
-          : "Buong larawan muna ang makikita. I-drag para gumawa ng crop area; hawakan ang mga handle para baguhin ang laki, o i-drag sa loob para ilipat.";
+      $("cropTitle").textContent = "I-crop ang avatar";
+      $("cropHint").textContent = file.type.toLowerCase() === "image/gif"
+        ? "Ang GIF avatar ay gagawing still image kapag kinrop."
+        : "Buong larawan muna ang makikita. I-drag para gumawa ng crop area; hawakan ang mga handle para baguhin ang laki, o i-drag sa loob para ilipat.";
       $("cropImage").src = url;
       $("cropApply").disabled = true;
       $("cropModal").hidden = false;
@@ -471,25 +462,6 @@
       note("Pumili muna ng crop area sa larawan.", "bad");
       return;
     }
-
-    if (session.kind === "banner" && session.file.type.toLowerCase() === "image/gif") {
-      const crop = F.normalizeBannerCrop(session.selection);
-      if (!crop) {
-        note("Hindi wasto ang crop area. Subukan ulit.", "bad");
-        return;
-      }
-
-      state.files.banner = session.file;
-      state.pendingBannerCrop = crop;
-      const previewUrl = trackUrl(session.url);
-      session.url = null;
-      renderBannerPreview(previewUrl, true, crop);
-      closeCrop();
-      note("GIF crop ready; animation retained. Pindutin ang Save para i-upload.", "warn");
-      return;
-    }
-
-    if (session.kind === "banner") state.pendingBannerCrop = null;
 
     const outputScale = Math.min(1, 2400 / sourceWidth, 2400 / sourceHeight);
     const canvas = document.createElement("canvas");
@@ -529,14 +501,9 @@
       const extension = blob.type === "image/jpeg" ? "jpg" : blob.type === "image/webp" ? "webp" : "png";
       const name = session.file.name.replace(/\.[^.]+$/, "") + "-cropped." + extension;
       const croppedFile = new File([blob], name, { type: blob.type, lastModified: Date.now() });
-      state.files[session.kind] = croppedFile;
+      state.files.avatar = croppedFile;
       const previewUrl = trackUrl(URL.createObjectURL(croppedFile));
-
-      if (session.kind === "avatar") {
-        renderAvatarPreview(previewUrl, true);
-      } else {
-        renderBannerPreview(previewUrl, true, null);
-      }
+      renderAvatarPreview(previewUrl, true);
 
       closeCrop();
       note("Crop ready. Pindutin ang Save para i-upload.", "warn");
@@ -567,7 +534,6 @@
       socials: readRows($("socialRows"), ["type", "label", "href"]),
       avatar: draft.avatar || "",
       banner: draft.banner || "",
-      bannerCrop: draft.bannerCrop || null,
       tracks: state.tracks
         .filter(function (t) { return t.src || t.url || t.file; })
         .map(function (t) {
@@ -627,9 +593,7 @@
           profile.banner = state.apiUp
             ? await API.upload(state.member.id, state.files.banner)
             : await localDataUrl(state.files.banner, "banner");
-          profile.bannerCrop = state.pendingBannerCrop;
           state.files.banner = null;
-          state.pendingBannerCrop = null;
         } catch (err) {
           problems.push("banner — " + reason(err));
         }
@@ -695,7 +659,7 @@
       $("editorName").textContent = profile.name;
       renderEditorAvatar();
       renderAvatarPreview(profile.avatar, false);
-      renderBannerPreview(profile.banner, false, profile.bannerCrop);
+      renderBannerPreview(profile.banner, false);
       renderTracks(profile.tracks || []);
       $("copyBlock").hidden = false;
     } catch (err) {
@@ -741,7 +705,6 @@
 
       avatar: profile.avatar,
       banner: profile.banner,
-      bannerCrop: profile.bannerCrop,
       bannerCaption: profile.bannerCaption,
       accent: profile.accent,
       quote: profile.quote,
@@ -832,7 +795,7 @@
     $("avatarFile").addEventListener("change", function (event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      openCrop(file, "avatar");
+      openCrop(file);
       event.target.value = "";
     });
 
@@ -847,18 +810,16 @@
     $("bannerFile").addEventListener("change", function (event) {
       const file = event.target.files && event.target.files[0];
       if (!file) return;
-      openCrop(file, "banner");
+      state.files.banner = file;
+      renderBannerPreview(trackUrl(URL.createObjectURL(file)), true);
+      note("Banner ready. Original image ang gagamitin; pindutin ang Save para i-upload.", "warn");
       event.target.value = "";
     });
 
     $("bannerRemove").addEventListener("click", function () {
       state.files.banner = null;
-      state.pendingBannerCrop = null;
       $("bannerFile").value = "";
-      if (state.draft) {
-        state.draft.banner = "";
-        state.draft.bannerCrop = null;
-      }
+      if (state.draft) state.draft.banner = "";
       renderBannerPreview("", false);
     });
 

@@ -35,54 +35,6 @@
     return (words[0][0] + words[words.length - 1][0]).toUpperCase();
   }
 
-  function normalizeBannerCrop(crop) {
-    if (!crop || typeof crop !== "object") return null;
-    const values = [crop.left, crop.top, crop.right, crop.bottom].map(Number);
-    if (!values.every(Number.isFinite)) return null;
-
-    const normalized = {
-      left: Math.max(0, Math.min(1, values[0])),
-      top: Math.max(0, Math.min(1, values[1])),
-      right: Math.max(0, Math.min(1, values[2])),
-      bottom: Math.max(0, Math.min(1, values[3]))
-    };
-    if (normalized.right <= normalized.left || normalized.bottom <= normalized.top) return null;
-    return normalized;
-  }
-
-  function bannerCropImage(src, crop, alt) {
-    const image = document.createElement("img");
-    image.alt = alt || "";
-    const normalized = normalizeBannerCrop(crop);
-    if (!normalized) {
-      image.src = src;
-      return image;
-    }
-
-    const viewport = document.createElement("div");
-    viewport.className = "banner-crop-view";
-    const widthRatio = normalized.right - normalized.left;
-    const heightRatio = normalized.bottom - normalized.top;
-    const applyLayout = function () {
-      if (!image.naturalWidth || !image.naturalHeight) return;
-      viewport.style.aspectRatio =
-        (widthRatio * image.naturalWidth) + " / " + (heightRatio * image.naturalHeight);
-      image.style.width = (100 / widthRatio) + "%";
-      image.style.height = "auto";
-      image.style.left = (-normalized.left / widthRatio * 100) + "%";
-      image.style.top = (-normalized.top / heightRatio * 100) + "%";
-      image.style.maxWidth = "none";
-      image.style.maxHeight = "none";
-      image.style.objectFit = "fill";
-    };
-
-    image.addEventListener("load", applyLayout);
-    viewport.appendChild(image);
-    image.src = src;
-    if (image.complete) applyLayout();
-    return viewport;
-  }
-
   function hashHue(text) {
     let hash = 0;
     for (let i = 0; i < text.length; i++) {
@@ -179,8 +131,6 @@
     initTheme: initTheme,
     escapeHtml: escapeHtml,
     initials: initials,
-    normalizeBannerCrop: normalizeBannerCrop,
-    bannerCropImage: bannerCropImage,
     hashHue: hashHue,
     tagIcon: tagIcon,
     socialIcon: socialIcon,

@@ -53,6 +53,36 @@ const SITE = {
 /* Icons accepted in tags: check, game, pin, star, heart, shield, spark */
 /* Social types: discord, facebook, instagram, tiktok, youtube, github, x, email */
 
+const createMember = function (id, name) {
+  return {
+    id: id,
+    name: name,
+    role: "Member",
+    rank: "member",
+    avatar: "",
+    banner: "",
+    bannerCaption: "",
+    accent: "#e01e2f",
+    quote: "",
+    bio: "",
+    tags: [{ icon: "shield", text: "HIGHBLOOD" }],
+    stats: [],
+    details: {
+      title: "The Setup",
+      items: [
+        { icon: "▦", label: "Role", value: "Member" },
+        { icon: "▣", label: "Status", value: "Active" }
+      ]
+    },
+    cards: {
+      title: "Favorites",
+      items: []
+    },
+    socials: [],
+    tracks: []
+  };
+};
+
 const MEMBERS = [
       {
     "id": "teban",
@@ -205,5 +235,22 @@ const MEMBERS = [
     },
     socials: [],
     tracks: []
-  }
+  },
+  createMember("ali", "Ali"),
+  createMember("baldo", "Baldo"),
+  createMember("caji", "Caji"),
+  createMember("doss", "Doss"),
+  createMember("inigo", "Iñigo"),
+  createMember("jay", "Jay"),
+  createMember("jeya", "Jeya"),
+  createMember("pavonis", "Pavonis"),
+  createMember("pavz", "Pavz"),
+  createMember("seyno", "Seyno"),
+  createMember("sef", "Sef"),
+  createMember("wey", "Wey"),
+  createMember("luciano", "Luciano")
 ];
+
+MEMBERS.sort(function (a, b) {
+  return a.name.localeCompare(b.name, "en", { sensitivity: "base" });
+});

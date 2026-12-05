@@ -116,14 +116,22 @@
     /* banner — jpg, png or animated gif; gifs keep their full frame */
     const frame = $("bannerFrame");
     if (member.banner) {
-      frame.classList.toggle("is-gif", /\.gif(\?|$)/i.test(member.banner));
+      const crop = F.normalizeBannerCrop(member.bannerCrop);
+      frame.classList.toggle("is-gif", !!crop || /\.gif(\?|$)/i.test(member.banner));
       const caption = member.bannerCaption || member.quote || "";
       frame.innerHTML =
-        '<img src="' + esc(member.banner) + '" alt="' + esc(member.name) + ' banner">' +
         '<div class="banner-overlay">' +
           "<h2>" + esc(String(member.name).toUpperCase()) + "</h2>" +
           (caption ? "<p>" + esc(caption) + "</p>" : "") +
         "</div>";
+      if (crop) {
+        frame.insertBefore(F.bannerCropImage(member.banner, crop, member.name + " banner"), frame.firstChild);
+      } else {
+        frame.insertAdjacentHTML(
+          "afterbegin",
+          '<img src="' + esc(member.banner) + '" alt="' + esc(member.name) + ' banner">'
+        );
+      }
       $("bannerSection").hidden = false;
     } else {
       $("bannerSection").hidden = true;

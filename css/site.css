@@ -974,6 +974,19 @@ p {
   object-fit: cover;
 }
 
+.banner-crop-view {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+}
+
+.banner-crop-view img {
+  position: absolute;
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+}
+
 .banner-overlay {
   position: absolute;
   inset: auto 0 0 0;
@@ -1435,7 +1448,7 @@ p {
   color: var(--red-hot);
 }
 
-/* gif banner: no crop, no letterbox, keeps the animation whole */
+/* Keep animated GIF frames intact; crop metadata only changes their viewport. */
 .banner-frame.is-gif {
   background: #050304;
 }

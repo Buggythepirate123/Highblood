@@ -421,9 +421,17 @@
     cropSession = session;
     image.onload = function () {
       if (cropSession !== session) return;
+      if (kind === "banner" && file.type.toLowerCase() === "image/gif") {
+        cropSession = null;
+        state.files.banner = file;
+        renderBannerPreview(trackUrl(url), true);
+        note("GIF banner ready; animation preserved. Pindutin ang Save para i-upload.", "warn");
+        return;
+      }
+
       $("cropTitle").textContent = kind === "avatar" ? "I-crop ang avatar" : "I-crop ang banner";
-      $("cropHint").textContent = file.type === "image/gif"
-        ? "I-drag sa larawan para gumawa ng crop area; baguhin ang laki gamit ang mga handle o ilipat sa loob. Gagawing still image ang GIF."
+      $("cropHint").textContent = file.type.toLowerCase() === "image/gif"
+        ? "Ang GIF avatar ay gagawing still image kapag kinrop."
         : "Buong larawan muna ang makikita. I-drag para gumawa ng crop area; hawakan ang mga handle para baguhin ang laki, o i-drag sa loob para ilipat.";
       $("cropImage").src = url;
       $("cropApply").disabled = true;

@@ -163,7 +163,6 @@
   function fillForm(data) {
     $("fName").value = data.name || "";
     $("fRole").value = data.role || "";
-    $("fAccent").value = /^#[0-9a-f]{6}$/i.test(data.accent || "") ? data.accent : "#e01e2f";
     $("fQuote").value = data.quote || "";
     $("fBio").value = data.bio || "";
     $("fBannerCaption").value = data.bannerCaption || "";
@@ -359,7 +358,7 @@
     const profile = {
       name: $("fName").value.trim(),
       role: $("fRole").value.trim(),
-      accent: $("fAccent").value,
+      accent: SITE.accent,
       quote: $("fQuote").value.trim(),
       bio: $("fBio").value.trim(),
       bannerCaption: $("fBannerCaption").value.trim(),

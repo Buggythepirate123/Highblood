@@ -73,7 +73,7 @@
   /* --------------------------------------------------------------- render */
 
   function render(member) {
-    applyAccent(member.accent || SITE.accent);
+    applyAccent(SITE.accent);
     document.title = member.name + " — " + SITE.name;
 
     $("avatarFrame").innerHTML = avatarMarkup(member);

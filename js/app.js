@@ -46,7 +46,7 @@
   /* ------------------------------------------------------------------ tile */
 
   function tileMarkup(member) {
-    const accent = member.accent || SITE.accent;
+    const accent = SITE.accent;
     const banner = member.banner
       ? '<img src="' + esc(member.banner) + '" alt="" loading="lazy">'
       : "";

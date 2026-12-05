@@ -11,7 +11,7 @@
         No photo? Leave avatar empty and the site draws initials for you.
 
    PER-MEMBER CUSTOMIZATION
-     accent        "#ff3355"        theme color for that profile
+     accent        "#e01e2f"        shared HIGHBLOOD theme color
      avatar        "images/me.jpg"  tile + hero photo
      banner        "images/me.gif"  animated gif or photo, full width
      bannerCaption "SHETT"          text under the banner
@@ -155,7 +155,7 @@ const MEMBERS = [
     avatar: "",
     banner: "",
     bannerCaption: "",
-    accent: "#ff2e4d",
+    accent: "#e01e2f",
     tags: [
       { icon: "shield", text: "HIGHBLOOD" }
     ],
@@ -185,7 +185,7 @@ const MEMBERS = [
     avatar: "",
     banner: "",
     bannerCaption: "",
-    accent: "#c4121f",
+    accent: "#e01e2f",
     tags: [
       { icon: "shield", text: "HIGHBLOOD" }
     ],
@@ -215,7 +215,7 @@ const MEMBERS = [
     avatar: "",
     banner: "",
     bannerCaption: "",
-    accent: "#ff5a4a",
+    accent: "#e01e2f",
     tags: [
       { icon: "shield", text: "HIGHBLOOD" }
     ],

@@ -1,7 +1,8 @@
 # HIGHBLOOD
 
 Family roster + per-member profile pages. Static front end, a few serverless
-routes, Vercel Blob for storage. No build step, no framework.
+routes, Vercel Blob for profiles and Neon Postgres for visit counts. No build
+step, no framework.
 
 ```
 index.html        roster — members grid and search
@@ -11,6 +12,7 @@ api/auth.js       logout / who-am-i
 api/discord-login.js  starts Discord OAuth
 api/discord-callback.js  validates Discord login and starts a session
 api/profile.js    GET all, GET one, POST save, DELETE reset (session required)
+api/visits.js     anonymous roster/profile view counters (Neon Postgres)
 api/blob-token.js direct-to-Blob upload token (session required)
 api/upload.js     base64 fallback upload (session required)
 lib/auth.js       signed sessions — server only
@@ -24,9 +26,12 @@ js/data.js        base roster — the file you edit by hand
    No build command, no output directory.
 3. Create a **Blob store**: Vercel dashboard → Storage → Blob → Create.
    Connect it to the project. `BLOB_READ_WRITE_TOKEN` is added automatically.
-4. Create an application in the Discord Developer Portal. Under **OAuth2**,
+4. Create a Neon Postgres database and add its connection string as
+   `DATABASE_URL` in the Vercel project settings. The visit-counter tables are
+   created automatically on the first request.
+5. Create an application in the Discord Developer Portal. Under **OAuth2**,
    add `https://<your-domain>/api/discord-callback` as a redirect URI.
-5. In Vercel → Settings → Environment Variables, add:
+6. In Vercel → Settings → Environment Variables, add:
 
    ```
    DISCORD_CLIENT_ID       <application id>
@@ -36,6 +41,7 @@ js/data.js        base roster — the file you edit by hand
    DISCORD_PROFILE_ROLE_IDS {"<Teban role ID>":"teban","<Lazy role ID>":"lazy"}
    DISCORD_ADMIN_ROLE_IDS  <comma-separated role IDs allowed to edit every profile>
    HIGHBLOOD_SECRET        <random 32-byte base64url secret>
+   DATABASE_URL           <Neon Postgres connection string>
    ```
 
    Generate the session secret with Node:
@@ -55,7 +61,7 @@ js/data.js        base roster — the file you edit by hand
    plural variable is unset. `HIGHBLOOD_ADMINS` remains an optional
    comma-separated list of profile IDs with admin access.
 
-6. Redeploy. Visit `/editor.html` and choose **Mag-login gamit Discord**.
+7. Redeploy. Visit `/editor.html` and choose **Mag-login gamit Discord**.
 
 Discord OAuth verifies the account; the site never sees the Discord password.
 The authorization-code flow checks a signed, short-lived state cookie. The
@@ -69,6 +75,14 @@ password-code fallback.
 
 No Discord bot is required for login or role checks. A bot would only be needed
 for additional bot-driven features such as role syncing or server actions.
+
+## Visit counts
+
+The public header shows the total visits for the roster or the current profile.
+Each JavaScript-enabled page load increments that page's counter. Only aggregate
+counts are stored; the site does not store visitor identifiers or IP addresses.
+Automated traffic may affect totals. `DATABASE_URL` must be configured for the
+counters to work.
 
 ## Uploads
 
@@ -140,6 +154,8 @@ npx vercel dev
 
 `vercel dev` serves the static files **and** the API on `http://localhost:3000`,
 so the editor runs in live mode against your Blob store.
+To enable visit counts locally, pull or set `DATABASE_URL` in your local
+environment before starting the server.
 
 Opening `index.html` straight from disk still works. The API calls fail
 quietly, the editor switches to **preview mode** — saves to

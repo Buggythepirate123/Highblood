@@ -367,6 +367,35 @@ p {
   font-weight: 700;
 }
 
+.visit-counter {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-width: 62px;
+  height: 38px;
+  padding: 0 0.65rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--muted);
+  font-family: "Rajdhani", sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.visit-counter svg {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  color: var(--red-hot);
+}
+
+.visit-counter [data-visit-views] {
+  color: var(--text);
+}
+
 .filter-chips {
   display: flex;
   gap: 0.4rem;
@@ -1434,6 +1463,18 @@ p {
     padding: 2.8rem 0 1.6rem;
   }
 
+  .visit-counter {
+    min-width: 54px;
+    height: 34px;
+    gap: 0.35rem;
+    padding-inline: 0.45rem;
+  }
+
+  .visit-counter svg {
+    width: 15px;
+    height: 15px;
+  }
+
   .crest {
     width: 84px;
     height: 84px;
@@ -1507,6 +1548,40 @@ p {
 
   .build-row {
     padding: 0.65rem 1rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .nav-inner {
+    gap: 0.5rem;
+  }
+
+  .logo-area {
+    gap: 0.4rem;
+    font-size: 0.95rem;
+  }
+
+  .logo-mark {
+    width: 27px;
+    height: 27px;
+    flex-basis: 27px;
+  }
+
+  .nav-actions {
+    gap: 0.3rem;
+  }
+
+  .pill-link {
+    padding-inline: 0.55rem;
+    font-size: 0.7rem;
+    letter-spacing: 0.08em;
+  }
+
+  .site-header .visit-counter {
+    position: absolute;
+    top: calc(100% + 0.4rem);
+    right: 0.75rem;
+    z-index: 41;
   }
 }
 

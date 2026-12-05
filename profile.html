@@ -35,6 +35,14 @@
       </a>
       <div class="nav-spacer"></div>
       <div class="nav-actions">
+        <span class="visit-counter" data-visit-stats="profile" aria-label="Profile visits">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z"></path>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+          <span data-visit-views aria-hidden="true">—</span>
+          <span class="sr-only" data-visit-status role="status" aria-live="polite">Loading profile visits</span>
+        </span>
         <a class="pill-link" id="editProfileLink" href="editor.html" hidden>Edit</a>
         <a class="pill-link" href="index.html">
           <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -146,5 +154,6 @@
   <script src="js/overrides.js"></script>
   <script src="js/profile.js"></script>
   <script src="js/fx.js"></script>
+  <script src="js/visits.js"></script>
 </body>
 </html>

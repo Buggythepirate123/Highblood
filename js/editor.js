@@ -79,6 +79,8 @@
   /* ------------------------------------------------------------------- gate */
 
   function renderGate() {
+    if (state.apiUp) return;
+
     $("gateGrid").innerHTML = MEMBERS.map(function (m) {
       return (
         '<button class="gate-tile" type="button" data-id="' + esc(m.id) + '">' +
@@ -101,60 +103,8 @@
         el.classList.toggle("is-active", el === tile);
       });
       $("gateError").hidden = true;
-
-      // preview mode has nothing to unlock — go straight to the form
-      if (!state.apiUp) {
-        unlock();
-        return;
-      }
-
-      $("gateCode").focus();
+      openEditor();
     });
-  }
-
-  async function unlock() {
-    if (!state.member) {
-      $("gateError").textContent = "Pumili ka muna ng pangalan.";
-      $("gateError").hidden = false;
-      return;
-    }
-
-    // no server means no real auth. Local preview only, straight in.
-    if (!state.apiUp) {
-      await openEditor();
-      return;
-    }
-
-    const code = $("gateCode").value.trim();
-    if (!code) {
-      $("gateError").textContent = "Kailangan ng code.";
-      $("gateError").hidden = false;
-      return;
-    }
-
-    $("gateEnter").disabled = true;
-    $("gateEnter").textContent = "Sinusuri…";
-    $("gateError").hidden = true;
-
-    try {
-      await API.login(state.member.id, code);
-      const who = await API.whoami();
-      state.admin = Boolean(who && who.admin);
-    } catch (err) {
-      $("gateEnter").disabled = false;
-      $("gateEnter").textContent = "Buksan";
-      $("gateError").textContent = (err && err.message) || "Mali ang code. Subukan ulit.";
-      $("gateError").hidden = false;
-      $("gateCode").value = "";
-      $("gateCode").focus();
-      return;
-    }
-
-    $("gateEnter").disabled = false;
-    $("gateEnter").textContent = "Buksan";
-    $("gateCode").value = "";
-
-    await openEditor();
   }
 
   function paintAdminSwitch() {
@@ -651,11 +601,6 @@
   /* ------------------------------------------------------------------ wiring */
 
   function bind() {
-    $("gateEnter").addEventListener("click", unlock);
-    $("gateCode").addEventListener("keydown", function (event) {
-      if (event.key === "Enter") unlock();
-    });
-
     $("saveBtn").addEventListener("click", save);
     $("copyBlock").addEventListener("click", copyBlock);
     $("downloadAll").addEventListener("click", downloadAll);
@@ -811,13 +756,13 @@
     // no API: there is no server to check anything against, so the gate would
     // be theatre. Say so, and let the developer preview locally.
     if (!state.apiUp) {
-      const form = document.querySelector(".gate-form");
-      if (form) form.hidden = true;
+      const discordBtn = $("gateDiscord");
+      if (discordBtn) discordBtn.hidden = true;
       const note_ = document.querySelector(".gate-note");
       if (note_) {
         note_.textContent =
-          "Walang server — preview mode ito. Walang password, at sa browser mo lang naka-save. " +
-          "Ang totoong login ay gumagana lang kapag naka-deploy sa Vercel.";
+          "Walang server — preview mode ito at sa browser mo lang naka-save. " +
+          "Ang totoong login at live na pag-save ay gumagana lang kapag naka-deploy sa Vercel.";
       }
       const title = document.querySelector(".editor-sub");
       if (title) title.textContent = "Pumili ng pangalan para i-preview ang editor.";
@@ -843,7 +788,7 @@
       const reason = new URLSearchParams(window.location.search).get("login");
       if (reason) {
         const messages = {
-          off: "Hindi pa naka-setup ang Discord login. Gamitin muna ang code.",
+          off: "Hindi pa naka-setup ang Discord login. Pakisabi sa site admin.",
           denied: "Hindi ka pumayag sa Discord. Subukan ulit.",
           state: "Nag-expire ang login. Subukan ulit.",
           token: "Hindi nakausap ang Discord. Subukan ulit.",
@@ -879,7 +824,6 @@
       const tile = $("gateGrid").querySelector('[data-id="' + wanted + '"]');
       if (tile) {
         tile.click();
-        if (state.apiUp) $("gateCode").focus();
       }
     }
 

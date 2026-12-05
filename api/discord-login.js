@@ -1,5 +1,5 @@
-// HIGHBLOOD — step 1 of Discord login: mint a signed one-time state, send the
-// browser to Discord. Nothing about the member is decided here.
+// HIGHBLOOD — step 1 of Discord login: mint a signed short-lived state, then
+// send the browser to Discord. Nothing about the member is decided here.
 
 const crypto = require("crypto");
 const auth = require("../lib/auth");
@@ -18,7 +18,7 @@ module.exports = async function handler(req, res) {
     if (!cfg.ready) return discord.redirect(res, "/editor.html?login=off");
 
     const nonce = crypto.randomBytes(18).toString("base64url");
-    const state = auth.sign({ id: nonce, exp: Date.now() + 10 * 60 * 1000 });
+    const state = auth.sign({ id: nonce, purpose: "discord-oauth", exp: Date.now() + 10 * 60 * 1000 });
     res.setHeader("Set-Cookie", discord.stateCookie(state, 600));
 
     const url = new URL(discord.AUTHORIZE);

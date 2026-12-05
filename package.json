@@ -4,8 +4,7 @@
   "private": true,
   "description": "HIGHBLOOD family roster and per-member profiles",
   "scripts": {
-    "dev": "vercel dev",
-    "codes": "node scripts/make-codes.js"
+    "dev": "vercel dev"
   },
   "dependencies": {
     "@vercel/blob": "^2.0.0"

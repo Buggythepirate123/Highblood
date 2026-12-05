@@ -33,25 +33,18 @@
   </header>
 
   <main class="container profile-main">
-    <!-- STEP 1: pick + code -->
+    <!-- STEP 1: Discord sign-in -->
     <section class="editor-gate" id="editorGate">
       <h1 class="editor-title">I-edit ang profile</h1>
-      <p class="editor-sub">Piliin ang pangalan, ilagay ang code. Ikaw lang ang makakabukas ng sa iyo.</p>
+      <p class="editor-sub">Mag-login gamit ang Discord account na naka-link sa profile mo.</p>
 
       <div class="gate-grid" id="gateGrid"></div>
 
-      <a class="btn btn-discord" id="gateDiscord" href="/api/discord-login" hidden>Mag-login gamit Discord</a>
+      <a class="btn btn-discord" id="gateDiscord" href="/api/discord-login">Mag-login gamit Discord</a>
 
-      <div class="gate-form">
-        <label class="field">
-          <span class="field-label">Code</span>
-          <input id="gateCode" type="password" autocomplete="off" placeholder="••••••">
-        </label>
-        <button class="btn btn-primary" id="gateEnter" type="button">Buksan</button>
-      </div>
-      <p class="gate-error" id="gateError" role="status" hidden>Mali ang code. Subukan ulit.</p>
+      <p class="gate-error" id="gateError" role="status" hidden></p>
       <p class="gate-note">
-        Ang login ay sinusuri ng server. Ang Discord account mo ang magbubukas ng sarili mong profile, at walang ibang makakapag-edit nito.
+        Tanging Discord ID na naka-authorize sa server ang makakapasok. Hindi ibinabahagi o iniimbak ng site ang Discord password mo.
       </p>
     </section>
 

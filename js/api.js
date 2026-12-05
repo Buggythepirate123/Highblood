@@ -45,14 +45,6 @@ window.SiteApi = (function () {
 
   /* ------------------------------------------------------------------ auth */
 
-  async function login(id, code) {
-    return request("/api/auth", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: "login", id: id, code: code })
-    });
-  }
-
   async function logout() {
     try {
       return await request("/api/auth", {
@@ -215,7 +207,6 @@ window.SiteApi = (function () {
 
   return {
     available: available,
-    login: login,
     logout: logout,
     session: session,
     whoami: whoami,

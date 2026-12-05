@@ -1,6 +1,6 @@
 // HIGHBLOOD — step 2 of Discord login. Verify the state, trade the code for a
-// token, read who the user is, map that Discord id to a member, start the same
-// signed session the passphrase login uses. Every write route stays unchanged.
+// token, read who the user is, map that Discord id to a member, and start a
+// signed session. Every write route stays unchanged.
 
 const auth = require("../lib/auth");
 const discord = require("../lib/discord");
@@ -24,7 +24,10 @@ module.exports = async function handler(req, res) {
     const state = String(q.state || "");
     const cookieState = discord.readStateCookie(req);
     if (!code || !state || !cookieState) return back("state");
-    if (!discord.same(state, cookieState) || !auth.verify(state)) return back("state");
+    const statePayload = auth.verify(state);
+    if (!discord.same(state, cookieState) || !statePayload || statePayload.purpose !== "discord-oauth") {
+      return back("state");
+    }
 
     const tokenRes = await fetch(discord.TOKEN, {
       method: "POST",

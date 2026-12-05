@@ -6,14 +6,15 @@ routes, Vercel Blob for storage. No build step, no framework.
 ```
 index.html        roster — leaders row, search, filter
 profile.html      profile page, reads ?id=
-editor.html       self-serve editor, gated by a real login
-api/auth.js       login / logout / who-am-i
+editor.html       self-serve editor, gated by Discord OAuth
+api/auth.js       logout / who-am-i
+api/discord-login.js  starts Discord OAuth
+api/discord-callback.js  validates Discord login and starts a session
 api/profile.js    GET all, GET one, POST save (session required)
 api/blob-token.js direct-to-Blob upload token (session required)
 api/upload.js     base64 fallback upload (session required)
-lib/auth.js       sessions, code hashing, rate limit — server only
+lib/auth.js       signed sessions — server only
 js/data.js        base roster — the file you edit by hand
-scripts/make-codes.js  generates hashed member codes
 ```
 
 ## Deploy
@@ -23,36 +24,42 @@ scripts/make-codes.js  generates hashed member codes
    No build command, no output directory.
 3. Create a **Blob store**: Vercel dashboard → Storage → Blob → Create.
    Connect it to the project. `BLOB_READ_WRITE_TOKEN` is added automatically.
-4. Locally run `npm install` then `npm run codes`. Type a passphrase per
-   member. It prints two environment variables.
-5. Vercel → Settings → Environment Variables → add both:
+4. Create an application in the Discord Developer Portal. Under **OAuth2**,
+   add `https://<your-domain>/api/discord-callback` as a redirect URI.
+5. In Vercel → Settings → Environment Variables, add:
 
    ```
-   HIGHBLOOD_CODES  {"teban":"scrypt$16384$8$1$...","lazy":"scrypt$..."}
-   HIGHBLOOD_SECRET <32 random bytes, base64url>
+   DISCORD_CLIENT_ID       <application id>
+   DISCORD_CLIENT_SECRET   <OAuth2 client secret>
+   DISCORD_REDIRECT_URI    https://<your-domain>/api/discord-callback
+   HIGHBLOOD_DISCORD_IDS   {"<Discord user id>":"teban","<Discord user id>":"lazy"}
+   HIGHBLOOD_SECRET        <random 32-byte base64url secret>
    ```
 
-6. Redeploy. Open `/editor.html`, pick your name, type your passphrase.
+   Generate the session secret with Node:
 
-No member codes configured means nobody can log in. That is deliberate.
+   ```bash
+   node -e "console.log(require('crypto').randomBytes(32).toString('base64url'))"
+   ```
 
-## How the login works
+   `HIGHBLOOD_DISCORD_IDS` is the allowlist: each Discord user ID maps to one
+   profile ID from `js/data.js`. A Discord account not in this map cannot sign
+   in. Optionally set `DISCORD_GUILD_ID` to require users to still belong to a
+   specific server, and `HIGHBLOOD_ADMINS` to a comma-separated list of profile
+   IDs that can edit any profile.
 
-- The passphrase is hashed with **scrypt** (N=16384, r=8, p=1) and stored only
-  in the env var. The plaintext is never in the repo or the bundle.
-- `POST /api/auth` compares with `crypto.timingSafeEqual`.
-- On success the server sets `hb_session` — **HttpOnly, SameSite=Strict,
-  Secure on Vercel**, signed with HMAC-SHA256, 7 day expiry.
-- Every write (`POST /api/profile`, `/api/blob-token`, `/api/upload`) checks
-  that cookie and that it belongs to the same member id. A stolen code alone
-  cannot write anything.
-- **8 attempts per 15 minutes** per IP + member, then `429` with `Retry-After`.
-- The browser never stores the passphrase. Logout clears the cookie.
+6. Redeploy. Visit `/editor.html` and choose **Mag-login gamit Discord**.
 
-What this is not: a full identity provider. For that, put the site behind
-Vercel Password Protection, or swap `api/auth.js` for Clerk / Auth0 /
-Supabase Auth. For four family members, signed cookies + scrypt + rate
-limiting is the right size.
+Discord OAuth verifies the account; the site never sees the Discord password.
+The authorization-code flow checks a signed, short-lived state cookie. The
+server then creates a 7-day HMAC-signed `HttpOnly`, `SameSite=Strict` session
+cookie (`Secure` on Vercel). Every write endpoint checks that session against
+the requested profile. The Discord access token is discarded after identity
+and optional server-membership checks. There is no password-code fallback.
+
+No Discord bot is required for login or for the optional server-membership
+check. A bot would only be needed for additional bot-driven features such as
+role syncing or server actions.
 
 ## Uploads
 
@@ -123,7 +130,7 @@ npx vercel dev
 so the editor runs in live mode against your Blob store.
 
 Opening `index.html` straight from disk still works. The API calls fail
-quietly, the editor switches to **preview mode** — no password, saves to
+quietly, the editor switches to **preview mode** — saves to
 `localStorage`, this browser only. Preview mode is for the developer; it is
 not a security boundary.
 
@@ -136,26 +143,10 @@ not a security boundary.
 
 ## Discord login
 
-Members can sign in with their Discord account instead of a passphrase. The
-passphrase login stays as a fallback.
-
-1. Discord Developer Portal → your application → **OAuth2** → add the redirect
-   `https://<your-domain>/api/discord-callback` (must match the env var exactly).
-2. Add to Vercel environment variables:
-
-   ```
-   DISCORD_CLIENT_ID      application id
-   DISCORD_CLIENT_SECRET  OAuth2 client secret
-   DISCORD_REDIRECT_URI   https://<your-domain>/api/discord-callback
-   DISCORD_GUILD_ID       optional - only people still in this server can sign in
-   HIGHBLOOD_DISCORD_IDS  {"<discord user id>":"teban","<discord user id>":"lazy"}
-   ```
-
-3. Redeploy. Missing client id, secret or redirect keeps Discord login off and the
-   button reports it. A discord id missing from `HIGHBLOOD_DISCORD_IDS` cannot sign in.
-
-Scopes requested: `identify`, plus `guilds.members.read` only when
-`DISCORD_GUILD_ID` is set. The Discord token is never stored.
+The OAuth flow requests `identify`, plus `guilds.members.read` only when
+`DISCORD_GUILD_ID` is set. Keep the client secret and `HIGHBLOOD_SECRET` only
+in Vercel's environment variables. Rotate `HIGHBLOOD_SECRET` to invalidate
+all active sessions.
 
 ## Admin
 

@@ -1354,12 +1354,27 @@ p {
 }
 
 .music-volume {
-  margin-left: auto;
+  flex: 0 0 28px;
 }
 
 .music-volume svg {
   width: 15px;
   height: 15px;
+}
+
+.music-volume-control {
+  display: flex;
+  flex: 1 1 80px;
+  align-items: center;
+  min-width: 56px;
+  max-width: 100px;
+}
+
+.music-volume-control input {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--red);
+  cursor: pointer;
 }
 
 .music-volume[aria-pressed="true"] {

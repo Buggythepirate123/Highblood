@@ -237,9 +237,20 @@
 
   const audio = $("backgroundMusic");
   const control = $("musicControl");
+  const defaultVolume = 0.5;
   let musicWired = false;
   let tracks = [];
   let index = 0;
+  audio.volume = defaultVolume;
+
+  function syncVolumeControls() {
+    const slider = $("musicVolumeSlider");
+    const volume = Math.round(audio.volume * 100);
+    slider.value = String(volume);
+    slider.setAttribute("aria-valuetext", volume + "%");
+    $("musicVolume").setAttribute("aria-pressed", String(audio.muted));
+    $("musicVolume").setAttribute("aria-label", audio.muted ? "Unmute music" : "Mute music");
+  }
 
   /* a track is either a file (src) or an external link (url) */
 
@@ -397,6 +408,7 @@
       $("musicProgress").hidden = true;
       $("musicTime").hidden = true;
       $("musicVolume").hidden = true;
+      $("musicVolumeSlider").parentElement.hidden = true;
       $("musicCurrent").textContent = "0:00";
       $("musicDuration").textContent = "0:00";
 
@@ -409,6 +421,7 @@
     $("musicProgress").hidden = false;
     $("musicTime").hidden = false;
     $("musicVolume").hidden = false;
+    $("musicVolumeSlider").parentElement.hidden = false;
 
     if (kind === "bad") {
       audio.pause();
@@ -513,13 +526,18 @@
       }
     });
 
-    $("musicVolume").addEventListener("click", function () {
-      const muted = !audio.muted;
-      audio.muted = muted;
-      $("musicVolume").setAttribute("aria-pressed", String(muted));
-      $("musicVolume").setAttribute("aria-label", muted ? "Unmute music" : "Mute music");
+    $("musicVolumeSlider").addEventListener("input", function (event) {
+      audio.volume = Number(event.currentTarget.value) / 100;
+      if (audio.volume > 0 && audio.muted) audio.muted = false;
+      syncVolumeControls();
     });
 
+    $("musicVolume").addEventListener("click", function () {
+      audio.muted = !audio.muted;
+      syncVolumeControls();
+    });
+
+    audio.addEventListener("volumechange", syncVolumeControls);
     $("nextTrack").addEventListener("click", function () { loadTrack(index + 1, isPlaying()); });
     $("previousTrack").addEventListener("click", function () { loadTrack(index - 1, isPlaying()); });
 

@@ -1996,6 +1996,11 @@ p {
   height: 17px;
 }
 
+.tag-icon-option svg.fill-icon {
+  fill: currentColor;
+  stroke: none;
+}
+
 .tag-editor-row input {
   width: 100%;
   min-width: 0;

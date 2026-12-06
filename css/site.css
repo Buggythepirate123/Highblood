@@ -1973,7 +1973,7 @@ p {
   height: 36px;
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--muted);
+  color: var(--red-hot);
   cursor: pointer;
   transition: color 0.2s var(--ease), border-color 0.2s var(--ease),
     background 0.2s var(--ease);
@@ -1983,7 +1983,7 @@ p {
 .tag-icon-option.is-selected {
   border-color: var(--red);
   background: var(--accent-soft);
-  color: var(--text);
+  color: var(--red-hot);
 }
 
 .tag-icon-option:focus-visible {

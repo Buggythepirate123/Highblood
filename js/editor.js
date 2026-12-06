@@ -12,6 +12,16 @@
   const API = window.SiteApi;
   const $ = function (id) { return document.getElementById(id); };
   const MIN_AUDIO_BYTES = 128;
+  const TAG_ICONS = ["check", "game", "pin", "star", "heart", "shield", "spark"];
+  const TAG_ICON_LABELS = {
+    check: "Check",
+    game: "Game",
+    pin: "Pin",
+    star: "Star",
+    heart: "Heart",
+    shield: "Shield",
+    spark: "Spark"
+  };
 
   const TONES = [
     { value: "", label: "Normal" },
@@ -165,9 +175,7 @@
     $("fQuote").value = data.quote || "";
     $("fBio").value = data.bio || "";
     $("fBannerCaption").value = data.bannerCaption || "";
-    $("fTags").value = (data.tags || [])
-      .map(function (t) { return (t.icon || "check") + ":" + (t.text || ""); })
-      .join(", ");
+    renderTags(data.tags || []);
 
     $("fDetailsTitle").value = (data.details && data.details.title) || "The Setup";
     $("fCardsTitle").value = (data.cards && data.cards.title) || "Favorites";
@@ -193,17 +201,19 @@
     renderBannerPreview(data.banner, false);
   }
 
+  function renderTags(items) {
+    rows($("tagRows"), items, tagRowHtml);
+  }
+
   function readTags() {
-    return $("fTags").value
-      .split(",")
-      .map(function (chunk) { return chunk.trim(); })
-      .filter(Boolean)
-      .map(function (chunk) {
-        const split = chunk.indexOf(":");
-        if (split < 0) return { icon: "check", text: chunk };
-        return { icon: chunk.slice(0, split).trim() || "check", text: chunk.slice(split + 1).trim() };
-      })
-      .filter(function (tag) { return tag.text; });
+    return Array.prototype.map.call($("tagRows").querySelectorAll("[data-row]"), function (row) {
+      const selected = row.querySelector(".tag-icon-option.is-selected");
+      const text = row.querySelector('[data-k="text"]');
+      return {
+        icon: selected ? selected.dataset.tagIcon : "check",
+        text: text ? text.value.trim() : ""
+      };
+    }).filter(function (tag) { return tag.text; });
   }
 
   /* ------------------------------------------------------------ row builders */
@@ -937,6 +947,17 @@
 
     // remove buttons + add buttons
     document.addEventListener("click", function (event) {
+      const tagIcon = event.target.closest(".tag-icon-option");
+      if (tagIcon) {
+        const picker = tagIcon.closest(".tag-icon-picker");
+        picker.querySelectorAll(".tag-icon-option").forEach(function (option) {
+          const selected = option === tagIcon;
+          option.classList.toggle("is-selected", selected);
+          option.setAttribute("aria-pressed", String(selected));
+        });
+        return;
+      }
+
       const del = event.target.closest(".row-del");
       if (del) {
         const row = del.closest("[data-row], [data-track]");
@@ -961,6 +982,10 @@
         $("cardRows").insertAdjacentHTML("beforeend", cardRowHtml());
       } else if (kind === "socials") {
         $("socialRows").insertAdjacentHTML("beforeend", socialRowHtml());
+      } else if (kind === "tags") {
+        $("tagRows").insertAdjacentHTML("beforeend", tagRowHtml());
+        const inputs = $("tagRows").querySelectorAll('[data-k="text"]');
+        if (inputs.length) inputs[inputs.length - 1].focus();
       } else if (kind === "tracks") {
         state.tracks.push({ src: "", url: "", title: "", artist: "", file: null });
         renderTracks(state.tracks);
@@ -1019,6 +1044,31 @@
         '<input data-k="type" type="text" placeholder="Platform (Facebook, Twitch…)">' +
         '<input data-k="label" type="text" placeholder="Label">' +
         '<input data-k="href" type="text" placeholder="https://…">' +
+        delButton() +
+      "</div>"
+    );
+  }
+
+  function tagRowHtml(tag) {
+    tag = tag || {};
+    const selectedIcon = TAG_ICONS.indexOf(tag.icon) !== -1 ? tag.icon : "check";
+    const iconOptions = TAG_ICONS.map(function (icon) {
+      const label = TAG_ICON_LABELS[icon];
+      const selected = icon === selectedIcon;
+      return (
+        '<button class="tag-icon-option' + (selected ? " is-selected" : "") + '"' +
+          ' type="button" data-tag-icon="' + icon + '" title="' + label + '"' +
+          ' aria-label="' + label + '" aria-pressed="' + selected + '">' +
+          F.tagIcon(icon) +
+        "</button>"
+      );
+    }).join("");
+    return (
+      '<div class="tag-editor-row" data-row>' +
+        '<div class="tag-icon-picker" role="group" aria-label="Pumili ng tag icon">' +
+          iconOptions +
+        "</div>" +
+        '<input data-k="text" type="text" value="' + esc(tag.text || "") + '" placeholder="Tag text">' +
         delButton() +
       "</div>"
     );

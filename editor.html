@@ -87,10 +87,12 @@
           <span class="field-label">Bio</span>
           <textarea id="fBio" rows="3" maxlength="400"></textarea>
         </label>
-        <label class="field field-wide">
-          <span class="field-label">Tags <em>format: icon:text, icon:text — icons: check game pin star heart shield spark</em></span>
-          <input id="fTags" type="text" placeholder="shield:Founder, pin:Manila">
-        </label>
+        <div class="field field-wide">
+          <span class="field-label">Tags</span>
+          <p class="editor-hint">Pumili ng icon sa scroller at ilagay ang text ng tag.</p>
+          <div class="tag-editor-list" id="tagRows"></div>
+          <button class="btn btn-add" type="button" data-add="tags">+ Add tag</button>
+        </div>
       </div>
 
       <!-- media -->

@@ -1,4 +1,32 @@
 {
+  "trailingSlash": false,
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    { "source": "/Teban", "destination": "/profile.html" },
+    { "source": "/Lazy", "destination": "/profile.html" },
+    { "source": "/Tij", "destination": "/profile.html" },
+    { "source": "/Ube", "destination": "/profile.html" },
+    { "source": "/Ali", "destination": "/profile.html" },
+    { "source": "/Baldo", "destination": "/profile.html" },
+    { "source": "/Caji", "destination": "/profile.html" },
+    { "source": "/Doss", "destination": "/profile.html" },
+    { "source": "/Inigo", "destination": "/profile.html" },
+    { "source": "/James", "destination": "/profile.html" },
+    { "source": "/Jay", "destination": "/profile.html" },
+    { "source": "/Jeya", "destination": "/profile.html" },
+    { "source": "/Pavonis", "destination": "/profile.html" },
+    { "source": "/Pavz", "destination": "/profile.html" },
+    { "source": "/Seyno", "destination": "/profile.html" },
+    { "source": "/Sef", "destination": "/profile.html" },
+    { "source": "/Wey", "destination": "/profile.html" },
+    { "source": "/Luciano", "destination": "/profile.html" }
+  ],
   "headers": [
     {
       "source": "/editor.html",

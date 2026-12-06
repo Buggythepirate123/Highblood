@@ -145,7 +145,7 @@
     $("editorPanel").hidden = false;
     fillForm(state.draft);
 
-    $("previewLink").href = "profile.html?id=" + encodeURIComponent(state.member.id);
+    $("previewLink").href = F.profilePath(state.member.id);
     $("editorName").textContent = state.draft.name;
     renderEditorAvatar();
     paintAdminSwitch();
@@ -718,7 +718,7 @@
     $("logoutBtn").hidden = !state.apiUp;
     $("logoutBtn").addEventListener("click", async function () {
       await API.logout();
-      window.location.href = "index.html";
+      window.location.href = F.homePath();
     });
 
     $("resetBtn").addEventListener("click", async function () {

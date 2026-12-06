@@ -5,8 +5,8 @@ routes, Vercel Blob for profiles and Neon Postgres for visit counts. No build
 step, no framework.
 
 ```
-index.html        roster — members grid and search
-profile.html      profile page, reads ?id=
+index.html        roster — members grid and search (served at /)
+profile.html      profile page, served at /MemberName clean URLs
 editor.html       self-serve editor, gated by Discord OAuth
 api/auth.js       logout / who-am-i
 api/discord-login.js  starts Discord OAuth
@@ -63,6 +63,9 @@ js/data.js        base roster — the file you edit by hand
 
 7. Redeploy. Visit `/editor.html` and choose **Mag-login gamit Discord**.
 
+Member clean URLs are routed in `vercel.json`. When adding a member to
+`js/data.js`, add a matching `/MemberName` rewrite there as well.
+
 Discord OAuth verifies the account; the site never sees the Discord password.
 The authorization-code flow checks a signed, short-lived state cookie. The
 server then creates a 7-day HMAC-signed `HttpOnly`, `SameSite=Strict` session
@@ -103,7 +106,7 @@ Everything lives in `js/data.js`. A member block:
 
 ```js
 {
-  id: "teban",              // URL: profile.html?id=teban
+  id: "teban",              // URL: /Teban
   name: "Teban",
   role: "Leader",
   rank: "leader",           // "leader" = top row, "member" = grid

@@ -8,7 +8,7 @@
   const type = panel.getAttribute("data-visit-stats");
   let page = type;
   if (type === "profile") {
-    const id = (new URLSearchParams(window.location.search).get("id") || "").toLowerCase();
+    const id = window.FamilySite.currentProfileId();
     if (
       !/^[a-z0-9-]{1,32}$/.test(id) ||
       typeof MEMBERS === "undefined" ||

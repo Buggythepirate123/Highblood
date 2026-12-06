@@ -127,6 +127,32 @@
     return icon.stroke;
   }
 
+  function isLocalPreview() {
+    return window.location.protocol === "file:" ||
+      window.location.hostname === "localhost" ||
+      window.location.hostname === "127.0.0.1";
+  }
+
+  function homePath() {
+    return isLocalPreview() ? "index.html" : "/";
+  }
+
+  function profilePath(id) {
+    const slug = String(id || "").trim().toLowerCase();
+    if (isLocalPreview()) return "profile.html?id=" + encodeURIComponent(slug);
+    return "/" + slug.charAt(0).toUpperCase() + slug.slice(1);
+  }
+
+  function currentProfileId() {
+    const queryId = new URLSearchParams(window.location.search).get("id");
+    const pathId = window.location.pathname.replace(/\/+$/, "").split("/").pop();
+    return String(queryId || pathId || "").trim().toLowerCase();
+  }
+
+  document.querySelectorAll("[data-home-link]").forEach(function (link) {
+    link.href = homePath();
+  });
+
   window.FamilySite = {
     initTheme: initTheme,
     escapeHtml: escapeHtml,
@@ -134,6 +160,10 @@
     hashHue: hashHue,
     tagIcon: tagIcon,
     socialIcon: socialIcon,
-    socialStroke: socialStroke
+    socialStroke: socialStroke,
+    isLocalPreview: isLocalPreview,
+    homePath: homePath,
+    profilePath: profilePath,
+    currentProfileId: currentProfileId
   };
 })();

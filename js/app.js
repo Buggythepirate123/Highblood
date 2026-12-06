@@ -51,7 +51,7 @@
       ? '<img src="' + esc(member.avatar) + '" alt="' + esc(member.name) + '" loading="lazy">'
       : '<span class="initials">' + esc(F.initials(member.name)) + "</span>";
     return (
-      '<a class="tile" href="profile.html?id=' + encodeURIComponent(member.id) + '"' +
+      '<a class="tile" href="' + esc(F.profilePath(member.id)) + '"' +
       ' style="--tile-accent:' + esc(accent) + '"' +
       ' aria-label="' + esc(member.name + " — " + (member.role || "Member")) + '">' +
         '<span class="tile-rank">HIGHBLOOD</span>' +

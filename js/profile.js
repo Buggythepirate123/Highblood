@@ -13,8 +13,7 @@
 
   const $ = function (id) { return document.getElementById(id); };
 
-  const params = new URLSearchParams(window.location.search);
-  const memberId = (params.get("id") || "").trim().toLowerCase();
+  const memberId = F.currentProfileId();
   const base = MEMBERS.find(function (m) { return m.id === memberId; });
 
   /* ------------------------------------------------------------ site chrome */
@@ -39,6 +38,10 @@
     $("musicControl").hidden = true;
     document.title = "Hindi mahanap — " + SITE.name;
     return;
+  }
+
+  if (!F.isLocalPreview() && window.location.pathname !== F.profilePath(memberId)) {
+    window.history.replaceState(null, "", F.profilePath(memberId));
   }
 
   const editLink = $("editProfileLink");
